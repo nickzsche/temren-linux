@@ -94,7 +94,7 @@ class Web(unittest.TestCase):
         s.assertEqual([k for k in s.k if k[0].startswith("dosya/")], [("dosya/.env", "/.env")])
     def test_sinirlar(s):
         s.assertFalse([x for x in s.istek if x[3] != "127.0.0.1"], "kapsam disina istek"); s.assertFalse([x for x in s.istek if re.match(r"/(cikis|hesap/sil|api/sil)", x[1])], "sakincali adrese istek")
-        s.assertTrue(all("temren-web/1.1 (" + s.v["kod"] in x[2] for x in s.istek if not re.fullmatch(r"/[0-9a-f]{16}", x[1])))
+        s.assertTrue(all("temren-web/1.2 (" + s.v["kod"] in x[2] for x in s.istek if not re.fullmatch(r"/[0-9a-f]{16}", x[1])))
         s.assertEqual(s.kos("web", "tara", s.u.replace("127.0.0.1", "127.0.0.2"))[0], 2); s.assertEqual(s.kos("web", "tara", "http://ornek.com")[0], 2)
     def test_gizli_ve_kayit(s):
         s.assertNotIn("cokgizli", json.dumps(s.v)); p = proje.etkin(); n = len(p.b["bulgular"]); s.assertGreater(n, 12); s.assertTrue(all(b["owasp"] for b in p.b["bulgular"]))
@@ -123,8 +123,8 @@ class Parca(unittest.TestCase):
         t = lambda g, k="uzun-ve-rastgele-bir-anahtar-91", a="HS256": {x[2] for x in jwt.incele(jeton(g, k, a))}; n = int(time.time())
         s.assertEqual(t({"exp": n+600, "iat": n}), set()); s.assertEqual(t({"exp": n+600, "iat": n}, "secret"), {"JWT zayıf anahtarla imzalı"}); s.assertEqual(t({"exp": n+600, "iat": n}, a="none"), {"İmzasız JWT"}); s.assertEqual(t({"password": "x"}), {"JWT süresiz", "JWT içinde gizli bilgi"}); s.assertEqual(jwt.incele("a.b.c"), [])
     def test_sakincali(s):
-        for u in ("/logout", "/user/logout.php", "/a?action=delete&id=1", "/log-out", "/cikis", "/sil/5"): s.assertTrue(gezgin.SAKINCALI.search(u), u)
-        for u in ("/silah", "/dropdown", "/login", "/resettled", "/basil"): s.assertFalse(gezgin.SAKINCALI.search(u), u)
+        for u in ("/logout", "/user/logout.php", "/a?action=delete&id=1", "/log-out", "/cikis", "/sil/5", "/rest/user/change-password", "/parola-degistir"): s.assertTrue(gezgin.SAKINCALI.search(u), u)
+        for u in ("/silah", "/dropdown", "/login", "/resettled", "/basil", "/clearance", "/setups-list", "/password"): s.assertFalse(gezgin.SAKINCALI.search(u), u)
     def test_url(s):
         s.assertIsNone(temizle_url("javascript:alert(1)")); s.assertIsNone(temizle_url("http://[x")); s.assertEqual(temizle_url("HTTP://a:b@Ornek.com/x y?q=ş#z"), "http://ornek.com/x%20y?q=%C5%9F")
     def test_kilit(s):

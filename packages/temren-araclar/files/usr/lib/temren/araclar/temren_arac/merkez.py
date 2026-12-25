@@ -1,10 +1,11 @@
 """Temren Merkez: arac bulucu ve baslatici (GTK 3)."""
-import os, shutil, sys
+import os, shlex, shutil, sys
 import gi
 gi.require_version("Gtk", "3.0"); gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 from .arama import ara, araclar, kategori_adi
-from .ortak import sade
+from .ortak import Hata, sade
+from . import proje
 
 CSS = b".sol row{padding:7px 12px} .sol row:selected{background:#b8481a;color:#fff} .arac{padding:9px 14px} .soluk{opacity:.65}"\
     b" headerbar entry, headerbar entry:focus{background:#10161c;color:#e6e9ec;border:1px solid #2b3641;box-shadow:none} headerbar entry:focus{border-color:#e8622a} headerbar entry image{color:#9aa5b1}"
@@ -18,13 +19,14 @@ def terminalde(komut):
 
 class Pencere(Gtk.ApplicationWindow):
     def __init__(s, app):
-        super().__init__(application=app, title="Temren Merkez", default_width=980, default_height=640, icon_name="temren")
+        super().__init__(application=app, title="Temren Merkez", default_width=1080, default_height=640, icon_name="temren")
         s.hepsi = araclar(); s.kat = None
         b = Gtk.HeaderBar(show_close_button=True, title="Temren Merkez"); s.set_titlebar(b)
         for ad, k in (("Güncelle", "temren guncelle"), ("Sistemi denetle", "temren denetle")):
             d = Gtk.Button(label=ad); d.connect("clicked", lambda _, k=k: s.dene(lambda: terminalde(k))); b.pack_start(d)
         d = Gtk.Button(label="Arch kutusu"); d.set_tooltip_text("AUR paketleri için Arch ortamı; yoksa kurar"); b.pack_start(d)
         d.connect("clicked", lambda _: s.dene(lambda: terminalde("temren kutu olustur && temren kutu gir")))
+        d = Gtk.Button(label="Web testi"); d.set_tooltip_text("OWASP Top 10 denetimi"); b.pack_start(d); d.connect("clicked", lambda _: s.web())
         s.giris = Gtk.SearchEntry(placeholder_text="Araç ara: kablosuz, parola, nmap…", width_chars=32); b.pack_end(s.giris)
         s.giris.connect("search-changed", lambda _: s.doldur()); s.giris.connect("activate", lambda _: s.ilk())
         s.sol = Gtk.ListBox(); s.sol.get_style_context().add_class("sol"); say = {}
@@ -54,6 +56,32 @@ class Pencere(Gtk.ApplicationWindow):
             c = Gtk.Label(label=a["aciklama"] or kategori_adi(a["kategori"][0]), xalign=0, ellipsize=Pango.EllipsizeMode.END); c.get_style_context().add_class("soluk"); v.pack_start(c, False, False, 0)
             h.pack_start(v, True, True, 0); d = Gtk.Button(label="Aç", valign=Gtk.Align.CENTER); d.connect("clicked", lambda _, a=a: s.ac(a)); h.pack_end(d, False, False, 0); r.add(h); s.liste.add(r)
         s.liste.show_all(); s.durum.set_text(f"{len(l)} araç. Açmak için çift tıkla ya da Enter'a bas.")
+    def web(s):
+        """Web testi penceresi: proje yoksa olusturur, komutu terminalde calistirir."""
+        try: p = proje.etkin()
+        except Hata: p = None
+        d = Gtk.Dialog(title="Web testi", transient_for=s, modal=True, default_width=460); d.add_buttons("Vazgeç", Gtk.ResponseType.CANCEL, "Başlat", Gtk.ResponseType.OK); d.set_default_response(Gtk.ResponseType.OK)
+        k = d.get_content_area(); k.set_spacing(8); k.set_border_width(14); a = Gtk.Entry(placeholder_text="https://site.ornek.com", activates_default=True); k.add(Gtk.Label(label="Adres", xalign=0)); k.add(a)
+        sec = {}
+        for ad, m, ac in (("--aktif", "Enjeksiyon dene (zararsız işaretlerle)", True), ("--tarayici", "Tarayıcıyla gez (JavaScript siteleri)", True), ("--form", "Formları da gönder (sitede kayıt oluşturabilir)", False), ("--kaydet", "Bulguları projeye ekle", True)): sec[ad] = Gtk.CheckButton(label=m, active=ac); k.add(sec[ad])
+        izin = Gtk.CheckButton(label="Bu site benim ya da test için yazılı iznim var"); k.add(izin)
+        k.add(Gtk.Label(label=f"Proje: {p.b['ad']}. Adres kapsamda değilse eklenir." if p else "Seçili proje yok; adres için yeni proje açılır.", xalign=0, wrap=True)); u = Gtk.Label(xalign=0, wrap=True); k.add(u); d.show_all()
+        while d.run() == Gtk.ResponseType.OK:
+            try:
+                if not izin.get_active(): raise Hata("Başlatmak için izin kutusunu işaretle.")
+                from urllib.parse import urlsplit
+                from .web.komut import _url
+                adres = a.get_text().strip()
+                if not adres: raise Hata("Adres yaz.")
+                h = urlsplit(_url(adres)).hostname
+                if p is None: p = proje.yeni(h.replace(":", "-"), [h], izin="Temren Merkez'de onaylandı")
+                try: p.denetle(h)
+                except Hata:
+                    if h in p.b["haric"]: raise
+                    p.b["hedefler"].append(h); p.denetle(h); p.yaz()
+                p.sure_denetle(); terminalde(shlex.join(["temren", "web", "tara", adres, *[x for x, c in sec.items() if c.get_active()]])); break
+            except (Hata, GLib.Error) as e: u.set_text(str(e))
+        d.destroy()
     def ilk(s):
         r = s.liste.get_row_at_index(0)
         if r: s.ac(r.arac)

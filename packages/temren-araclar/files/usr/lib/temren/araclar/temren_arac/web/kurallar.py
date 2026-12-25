@@ -2,8 +2,8 @@
 OWASP = {"A01": "Bozuk erişim denetimi", "A02": "Hatalı güvenlik yapılandırması", "A03": "Yazılım tedarik zinciri sorunları", "A04": "Kriptografi hataları", "A05": "Enjeksiyon",
          "A06": "Güvensiz tasarım", "A07": "Kimlik doğrulama hataları", "A08": "Yazılım ya da veri bütünlüğü hataları", "A09": "Günlükleme ve uyarı eksikleri", "A10": "Olağandışı durumların yanlış ele alınması"}
 OTO = {"A01": "CORS, CSRF belirtisi, açık yönlendirme, SSRF (--geri-cagri), hesaplar arası erişim (web erisim)", "A02": "güvenlik başlıkları, çerez ayarları, açıkta kalan dosyalar, dizin listesi, TRACE",
-       "A03": "sürümü bilinen JavaScript kitaplıkları (--osv), kilit dosyaları (web bagimlilik)", "A04": "TLS sürümü, sertifika, şifresiz HTTP, JWT imzası", "A05": "SQL, komut, şablon, XSS, dosya yolu, başlık enjeksiyonu",
-       "A07": "oturum kimliğinin adreste olması, JWT ayarları", "A08": "bütünlük denetimsiz dış betik, seri hale getirilmiş nesne", "A10": "hata ayrıntısı sızması, 500 yanıtları"}
+       "A03": "sürümü bilinen JavaScript kitaplıkları (--osv), kilit dosyaları (web bagimlilik)", "A04": "TLS sürümü, sertifika, şifresiz HTTP, JWT imzası", "A05": "SQL, NoSQL, komut, şablon, XSS (yansıyan, kalıcı, DOM), dosya yolu, başlık enjeksiyonu",
+       "A07": "oturum kimliğinin adreste olması, JWT ayarları, giriş denemesi sınırı (web giris)", "A08": "bütünlük denetimsiz dış betik, seri hale getirilmiş nesne", "A10": "hata ayrıntısı sızması, 500 yanıtları"}
 ELLE = {
     "A01-1": "Başka kullanıcının kayıt numarasını (id) yazınca verisi görünüyor mu?", "A01-2": "Normal kullanıcı yönetici adreslerini ve API uçlarını doğrudan çağırabiliyor mu?",
     "A01-3": "GET engellenirken POST, PUT, DELETE ya da başka yöntem geçiyor mu?", "A02-1": "Varsayılan hesap ve parolalar kapatılmış mı?", "A02-2": "Bulut depolama ve yönetim panelleri dışarıya kapalı mı?",

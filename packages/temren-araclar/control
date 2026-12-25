@@ -1,9 +1,9 @@
 Package: temren-araclar
-Version: 1.1.1
+Version: 1.2
 Architecture: all
 Section: utils
 Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-3.0, nmap, iproute2, util-linux, bsdutils
-Recommends: distrobox, podman
+Recommends: distrobox, podman, chromium, python3-yaml
 Description: Temren Linux'un kendi araçları
  temren: araç arama, kapsamı denetlenen test projeleri, tarama, bulgu ve
  rapor, sistem denetimi, güncelleme ve AUR'lu Arch kutusu.

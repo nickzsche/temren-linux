@@ -27,15 +27,38 @@ def temizle_url(u):
 class Istemci:
     def __init__(s, proje, hiz=10, basliklar=(), vekil=None, ajan="temren-web", encok_istek=5000, bekle=12):
         s.proje, s.aralik, s.ek, s.ajan, s.encok, s.bekle = proje, 1/max(hiz, .1), list(basliklar), ajan, encok_istek, bekle
-        s.vekil = urlsplit(vekil if "//" in vekil else "http://" + vekil) if vekil else None
-        s.cerez, s.izin, s.sayi, s.hata, s.son, s.ana = {}, {}, 0, 0, 0, None
+        s.giris_yolu, s.iyi, s.kapali, s.canli = None, set(), set(), None; s.vekil = urlsplit(vekil if "//" in vekil else "http://" + vekil) if vekil else None
+        s.cerez, s.izin, s.sayi, s.hata, s.son, s.ana, s.taban, s.sakinca, s.yenile, s.yenileme = {}, {}, 0, 0, 0, None, None, set(), None, 0
         s.tls = ssl._create_unverified_context(); s.tls.set_ciphers("ALL:@SECLEVEL=0")    # sertifika sorunlari ayrica raporlanir
     def izinli(s, host):
         if host not in s.izin:
             try: s.proje.denetle(host); s.izin[host] = None
             except Hata as e: s.izin[host] = str(e)
         if s.izin[host]: raise Hata(s.izin[host])
-    def iste(s, url, yontem="GET", govde=None, ek=None, takip=False, bekle=None, oturum=True):
+    def nefes(s):
+        """Hiz ve istek siniri."""
+        if s.sayi >= s.encok: raise Hata(f"İstek sınırına ulaşıldı ({s.encok}).")
+        d = s.son + s.aralik - time.monotonic()
+        if d > 0: time.sleep(d)
+        s.sayi += 1; s.son = time.monotonic()
+    def iste(s, url, *a, oturum=True, **k):
+        """Oturum duserse bir kez yeniden giris yapip istegi tekrarlar."""
+        y = s._iste(url, *a, oturum=oturum, **k); yol = urlsplit(url).path
+        if y and oturum and s.yenile and not s.dustu(y):
+            s.iyi.add(yol); s.canli = s.canli or url
+        elif y and oturum and s.yenile and s.yenileme < 5 and s._gercek(yol):
+            f, s.yenile = s.yenile, None; s.yenileme += 1
+            try: ok = f()
+            finally: s.yenile = f
+            if ok: return s._iste(url, *a, oturum=oturum, **k)
+        return y
+    def _gercek(s, yol):
+        """Yetkisiz yanit oturumun dustugunu mu gosteriyor, yoksa sayfa zaten mi kapali?"""
+        if yol in s.iyi: return True
+        if yol in s.kapali or not s.canli: return False
+        s.kapali.add(yol); y = s._iste(s.canli); return bool(y and s.dustu(y))
+    def dustu(s, y): return y.durum == 401 or (y.durum in (301, 302, 303, 307) and urlsplit(urljoin(y.url, y.b("location"))).path == s.giris_yolu and urlsplit(y.url).path != s.giris_yolu)
+    def _iste(s, url, yontem="GET", govde=None, ek=None, takip=False, bekle=None, oturum=True):
         """Yanit ya da baglanti hatasinda None. Kapsam disi hedefte Hata."""
         for _ in range(6):
             y = s._tek(url, yontem, govde, ek or {}, bekle or s.bekle, oturum)
@@ -49,9 +72,7 @@ class Istemci:
         return y
     def _tek(s, url, yontem, govde, ek, bekle, oturum):
         p = urlsplit(url); s.izinli(p.hostname)
-        if s.sayi >= s.encok: raise Hata(f"İstek sınırına ulaşıldı ({s.encok}).")
-        d = s.son + s.aralik - time.monotonic()
-        if d > 0: time.sleep(d)
+        s.nefes()
         port = p.port or (443 if p.scheme == "https" else 80); yol = (p.path or "/") + (f"?{p.query}" if p.query else "")
         b = {"User-Agent": s.ajan, "Accept": "*/*", "Accept-Encoding": "identity", "Connection": "close"}
         if oturum and p.hostname == s.ana:         # kullanicinin oturumu yalnizca asil hedefe gider
@@ -61,7 +82,7 @@ class Istemci:
         c = "; ".join([x for x in [b.get("Cookie", "")] if x] + [f"{k}={v}" for k, v in c.items() if k not in elle])
         if c: b["Cookie"] = c
         if govde is not None: b["Content-Type"] = "application/x-www-form-urlencoded"
-        b.update(ek); s.sayi += 1; t = s.son = time.monotonic()
+        b.update(ek); t = time.monotonic()
         try:
             if s.vekil:
                 if p.scheme == "https": bag = _tunel(s, p.hostname, port, bekle)

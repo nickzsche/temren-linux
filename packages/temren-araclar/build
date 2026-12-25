@@ -4,3 +4,4 @@ set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 python3 "$REPO/packages/temren-araclar/test.py"
 python3 "$REPO/packages/temren-araclar/test_web.py"
+python3 "$REPO/packages/temren-araclar/test_web2.py"

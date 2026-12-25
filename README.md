@@ -58,8 +58,12 @@ Kapsam denetimi yalnızca `temren tara` ve `temren web` için geçerlidir; nmap'
 | Komut | İş |
 |---|---|
 | `temren web tara https://site` | siteyi gezer, edilgen denetim yapar |
-| `… --aktif` | adres parametrelerinde SQL, komut, şablon, XSS, dosya yolu, başlık enjeksiyonu ve açık yönlendirme dener |
-| `… --aktif --form` | POST formlarını da dener; **sitede kayıt oluşturabilir** |
+| `… --aktif` | adres parametrelerinde SQL, NoSQL, komut, şablon, XSS, dosya yolu, başlık enjeksiyonu ve açık yönlendirme dener |
+| `… --aktif --form` | formları ve JSON gövdelerini de dener, kalıcı XSS arar; **sitede kayıt oluşturabilir** |
+| `… --tarayici` | Chromium ile gezer: JavaScript siteleri, arka plan istekleri, tarayıcıda doğrulanmış ve DOM XSS |
+| `… --openapi openapi.json` | API tanımındaki bütün uçları dener |
+| `… --giris /login --kullanici ali` | giriş yapar (parolayı sorar), oturum düşerse yeniler |
+| `temren web giris https://site/login --kullanici ali` | kendi hesabınla giriş denemesi sınırına ve hesap adı sızmasına bakar |
 | `… --aktif --zaman` | süre tabanlı kör denemeler |
 | `… --aktif --geri-cagri IP:PORT` | SSRF |
 | `… --baslik @oturum.txt --kaydet` | oturumla tarar, bulguları projeye ekler |
@@ -69,7 +73,8 @@ Kapsam denetimi yalnızca `temren tara` ve `temren web` için geçerlidir; nmap'
 | `temren web liste` | elle yapılacak denetimler ve kapsam |
 
 - Güvensiz tasarım (A06) ve günlükleme (A09) otomatik denetlenemez, yalnızca elle denetim listesinde yer alır.
-- Tarayıcıda çalışan (JavaScript ile kurulan) sayfaların bütün adresleri bulunamaz; API adreslerini `--liste` ile ver.
+- `--tarayici` da her adresi bulamaz; eksik kalanları `--liste` ya da `--openapi` ile ver.
+- Çıkış, silme, parola değiştirme ve ödeme gibi görünen adresler hiç istenmez, kayıtta listelenir.
 - Bulgu çıkmaması sitenin güvenli olduğunu göstermez.
 
 ### Paket ekleme ya da güncelleme

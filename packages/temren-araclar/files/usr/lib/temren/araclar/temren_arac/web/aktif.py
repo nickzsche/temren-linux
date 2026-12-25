@@ -1,7 +1,9 @@
 """Parametre denemeleri. Veri degistirmeyen, zararsiz isaretler kullanir: aritmetik, echo, dosya okuma, kisa bekleme."""
-import difflib, html, http.server, random, re, secrets, socketserver, threading, time
+import html, http.server, random, re, secrets, socketserver, threading, time
+from collections import Counter
 from urllib.parse import quote, quote_plus, unquote, urlsplit
 from ..ortak import Hata
+from .gezgin import JsonNokta, Nokta
 from .pasif import IZ, bulgu, kesit
 
 SQL = re.compile(r"You have an error in your SQL syntax|MariaDB server version for the right syntax|mysqli?_(?:fetch|num|query)\w*\(|MySqlException|valid MySQL result|unterminated quoted string|syntax error at or near|PG::SyntaxError|pg_query\(|"
@@ -15,13 +17,14 @@ def _arindir(m, yuk="", asil=""):
         for b in sorted({y, html.escape(y), html.escape(y, False), quote(y), quote_plus(y), y.replace("'", "&#39;"), y.replace("'", "&#039;")}, key=len, reverse=True): m = m.replace(b, asil)
     return re.sub(r"[0-9a-f]{16,}|\d{2}:\d{2}(:\d{2})?|\d{9,}", "", m)
 def benzer(a, b):
+    """0-1 arasi benzerlik: ortak satirlarin (kisa ya da tek satirlik metinde parcalarin) orani. Buyuk yanitta da hizlidir."""
     if a == b: return 1.0
-    x, y = a[:60000].splitlines() or [""], b[:60000].splitlines() or [""]
-    if len(x) + len(y) < 8: x, y = re.split(r"(?<=[>,}\s])", a[:20000]), re.split(r"(?<=[>,}\s])", b[:20000])
-    return difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() if len(x) * len(y) < 4_000_000 else min(len(a), len(b)) / max(len(a), len(b), 1)
+    x, y = a.splitlines(), b.splitlines()
+    if min(len(x), len(y)) < 8 or max(map(len, x)) > 2000: x, y = re.split(r"(?<=[>,}\s])", a), re.split(r"(?<=[>,}\s])", b)
+    return 2 * sum((Counter(x) & Counter(y)).values()) / max(len(x) + len(y), 1)
 
 class Denetci:
-    def __init__(s, ist, zaman=False, geri=None): s.i, s.zaman, s.geri, s.yanitsiz = ist, zaman, geri, []
+    def __init__(s, ist, zaman=False, geri=None): s.i, s.zaman, s.geri, s.yanitsiz, s.iz = ist, zaman, geri, [], {}
     def g(s, n, i, v, **k): r = n.istek(i, v); return s.i.iste(r.pop("url"), **r, **k)
     def dene(s, n):
         """Bir noktadaki butun parametreler."""
@@ -29,7 +32,7 @@ class Denetci:
             if re.search(r"csrf|xsrf|authenticity|viewstate|^submit$|^btn", ad, re.I): continue
             t = s.g(n, i, deger)
             if not t: s.yanitsiz.append(f"{n.yontem} {n.url} [{ad}]"); continue
-            for f in (s.sql, s.xss, s.sablon_komut, s.dosya, s.yonlendirme, s.baslik, s.hata):
+            for f in (s.sql, s.nosql, s.xss, s.sablon_komut, s.dosya, s.yonlendirme, s.baslik, s.hata):
                 b = f(n, i, ad, deger, t)
                 if b: b["param"] = ad; b["yontem"] = n.yontem; yield b
             if s.geri and (YONLEN.search(ad) or re.match(r"https?:|//|/", deger)): s.geri.gonder(s, n, i, ad)
@@ -66,8 +69,32 @@ class Denetci:
                 if y and y.sure >= 3.9 and (z := s.g(n, i, d + sifir)) and z.sure < 2 and (y2 := s.g(n, i, d + ek, bekle=20)) and y2.sure >= 3.9:
                     k = "sleep 4" in ek; return s._b("komut" if k else "sql", "kritik", "Komut enjeksiyonu (süre tabanlı)" if k else "SQL enjeksiyonu (süre tabanlı)", y, d + ek, "Girdi sunucuda komut olarak çalışıyor." if k else ack, "Kabuk çağırma; işlevi doğrudan kullan ve girdiyi izin listesiyle sınırla." if k else coz, f"4 sn bekletme: {y.sure:.1f} ve {y2.sure:.1f} sn; 0 sn: {z.sure:.1f} sn")
 
+    def nosql(s, n, i, ad, d, t):
+        """MongoDB islecleri: {"$ne": ...} esitlik denetimini bozuyor mu?"""
+        r = secrets.token_hex(6)
+        if isinstance(n, JsonNokta): ist = lambda op, v: s.g(n, i, {op: v})
+        elif type(n) is Nokta:
+            def ist(op, v): x = Nokta(n.url, n.yontem, [(f"{k}[{op}]", v) if j == i else (k, w) for j, (k, w) in enumerate(n.alan)], ""); q = x.istek(); return s.i.iste(q.pop("url"), **q)
+        else: return
+        yok = s.g(n, i, r); ne = ist("$ne", r); eq = ist("$eq", r)
+        if not (yok and ne and eq) or ne.durum >= 400 or SQL.search(ne.metin): return
+        a = lambda y: _arindir(y.metin, r, "")
+        if (benzer(a(yok), a(ne)) < .9 or yok.durum != ne.durum) and benzer(a(yok), a(eq)) > .985 and eq.durum == yok.durum:
+            k = ist("$ne", secrets.token_hex(6)); z = ist("$eq", secrets.token_hex(6))
+            if k and z and k.durum == ne.durum and z.durum == eq.durum: return s._b("nosql", "kritik", "NoSQL enjeksiyonu", ne, '{"$ne": "' + r + '"}', "Sorgu işleçleri kullanıcıdan kabul ediliyor; giriş denetimi atlanabilir, bütün kayıtlar okunabilir.", "Değerin metin olduğunu denetle; nesne ve $ ile başlayan anahtarları reddet.", f"Var olmayan değer: {yok.durum}, {len(yok.govde)} bayt\n$ne: {ne.durum}, {len(ne.govde)} bayt\n$eq: {eq.durum}, {len(eq.govde)} bayt")
+
+    def kalici(s, adresler):
+        """POST ile gonderilen isaretler baska sayfalarda kodlanmadan cikiyor mu?"""
+        if not s.iz: return
+        for u in adresler:
+            y = s.i.iste(u, takip=True)
+            if not y or not y.html: continue
+            for r in set(re.findall(r"<(t[0-9a-f]{8})>", y.metin)) & set(s.iz):
+                n, ad, yuk = s.iz.pop(r); k = y.metin.find(f"<{r}>"); b = bulgu("xss-kalici", "A05", "kritik", "Kalıcı XSS: kaydedilen girdi sayfaya kodlanmadan yazılıyor", n.url.split("?")[0], f"Bir kullanıcının girdiği betik, {y.url} sayfasını açan herkeste çalışır.", "Çıktıyı gösterirken kodla; zengin metin gerekiyorsa izin listeli temizleyici kullan; CSP ekle.", f"Gönderilen: {n.yontem} {n.url}\n{ad}={yuk}\nGörüldüğü sayfa: {y.url}\n{y.metin[max(0, k-120):k+80]}", ad); b["yontem"] = n.yontem; yield b
+
     def xss(s, n, i, ad, d, t):
         r = "t" + secrets.token_hex(4); yuk = f"{r}'\"><{r}>"; y = s.g(n, i, d + yuk)
+        if n.yontem != "GET": s.iz[r] = (n, ad, yuk)
         if not y or not y.html: return
         m = y.metin; k = m.find(f"<{r}>")
         if k >= 0:
@@ -107,7 +134,7 @@ class Denetci:
     def hata(s, n, i, ad, d, t):
         """Bozuk girdide hata ayrintisi ya da 500."""
         if IZ.search(t.metin) or t.durum >= 500: return
-        x = type(n)(n.url, n.yontem, [(k + "[]" if j == i else k, v) for j, (k, v) in enumerate(n.alan)], n.kaynak); r = x.istek(); son = None
+        r = n.dizi(i); son = None
         for y in (s.i.iste(r.pop("url"), **r), s.g(n, i, "\x00"), s.g(n, i, "9" * 400), s.g(n, i, "%c0%ae'\"\\")):
             if not y: continue
             m = IZ.search(y.metin)

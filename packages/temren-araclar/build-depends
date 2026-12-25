@@ -1,1 +1,1 @@
-python3 nmap
+python3 nmap chromium-headless-shell python3-yaml

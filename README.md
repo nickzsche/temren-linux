@@ -9,7 +9,7 @@ En az 55 GB disk ve 2 GB RAM ister (4 GB+ önerilir). Canlı çalışır, Calama
 | **hafif** | küçük indirme; masaüstü, `kali-linux-default` ve en çok kullanılan araçlar. `temren tamamla` ile tam sürüme dönüşür |
 | **full** | bütün araçlar, internetsiz kullanım |
 
-Dosyalar: `D:\temren-linux\temren-linux-2026.4.3-*-amd64.iso`, yanlarında SHA256.
+Dosyalar: `E:\temren-linux\temren-linux-2026.4.3-*-amd64.iso`, yanlarında SHA256.
 
 - **USB'ye yazma:** Rufus'ta **DD Image** modu, balenaEtcher ya da Ventoy. Rufus'un FAT32'li ISO modu kullanılmaz: sıkıştırılmış sistem dosyası 4 GB'tan büyük.
 - **Canlı oturum:** kullanıcı `temren`, parola `temren`.

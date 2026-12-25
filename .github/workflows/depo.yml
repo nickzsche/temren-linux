@@ -1,0 +1,49 @@
+name: Paket deposu
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "depo-${{ github.ref }}", cancel-in-progress: false }
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/build-all.sh debs
+      - uses: actions/upload-artifact@v4
+        with: { name: debs, path: debs, retention-days: 7 }
+  imzala:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: derle
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    environment: github-pages
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends gpg gpg-agent gpgv apt-utils curl ca-certificates xz-utils imagemagick tar >/dev/null
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: debs, path: debs }
+      - name: Depoyu imzala
+        shell: bash
+        env: { ANAHTAR: "${{ secrets.TEMREN_GPG_KEY }}", URL: "https://nickzsche.github.io/temren-linux" }
+        run: |
+          export GNUPGHOME=$(mktemp -d); printf '%s' "$ANAHTAR" | gpg --batch --quiet --import; unset ANAHTAR
+          bash tools/make-repo.sh debs _site; rm -rf "$GNUPGHOME"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+  yayimla:
+    needs: imzala
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - { id: d, uses: actions/deploy-pages@v4 }
+  dene:
+    needs: yayimla
+    runs-on: ubuntu-latest
+    container: kalilinux/kali-rolling
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/test-repo.sh https://nickzsche.github.io/temren-linux

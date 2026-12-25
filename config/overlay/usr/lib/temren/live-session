@@ -1,0 +1,10 @@
+#!/bin/sh
+# Yalnizca canli oturumda: masaustune kurulum simgesi koyar, ekran kilidini kapatir
+grep -q boot=live /proc/cmdline || exit 0
+d=$(xdg-user-dir DESKTOP); mkdir -p "$d"
+f=$d/temren-kur.desktop
+cp /usr/share/applications/temren-kur.desktop "$f"; chmod +x "$f"
+gio set -t string "$f" metadata::xfce-exe-checksum "$(sha256sum "$f" | cut -d' ' -f1)" 2>/dev/null
+pkill -x light-locker
+xset s off -dpms
+exit 0

@@ -1,0 +1,8 @@
+Package: temren-artwork
+Version: 2026.4.1
+Architecture: all
+Section: x11
+Depends: papirus-icon-theme
+Description: Temren Linux görselleri ve temaları
+ Duvar kâğıtları, logo, GTK/XFWM teması, klasör ikonları, GRUB ve Plymouth
+ temaları.

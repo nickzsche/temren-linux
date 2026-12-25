@@ -1,0 +1,28 @@
+---
+componentName: temren
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1000px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: "Temren Linux"
+  shortProductName: "Temren"
+  version: "2026.4.1"
+  shortVersion: "2026.4.1"
+  versionedName: "Temren Linux 2026.4.1"
+  shortVersionedName: "Temren 2026.4.1"
+  bootloaderEntryName: "Temren"
+images:
+  productLogo: "logo.png"
+  productIcon: "logo.png"
+  productWelcome: "welcome.png"
+slideshow: "show.qml"
+slideshowAPI: 2
+style:
+  SidebarBackground: "#0B0F14"
+  SidebarText: "#8C97A3"
+  SidebarTextCurrent: "#FFFFFF"
+  SidebarBackgroundCurrent: "#E8622A"

@@ -1,0 +1,9 @@
+PRETTY_NAME="Temren Linux 2026.4.1 (Bozkır)"
+NAME="Temren Linux"
+ID=temren
+ID_LIKE="kali debian"
+VERSION="2026.4.1 (Bozkır)"
+VERSION_ID="2026.4.1"
+VERSION_CODENAME=kali-rolling
+ANSI_COLOR="38;2;232;98;42"
+LOGO=temren

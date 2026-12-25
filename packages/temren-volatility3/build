@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+u=https://files.pythonhosted.org/packages/8a/26/548439f5192e496fff7f54d41d8762fa8f3712d53c8441b9f57d7c7a8310/volatility3-2.28.2-py3-none-any.whl
+h=0461d6dd71b9ddbaf70c96e079c06efdf174ac65383b3dcf10dd165181fbd3c3
+t=$(mktemp); trap 'rm -f "$t"' EXIT
+curl -fsSL --retry 3 "$u" -o "$t"; echo "$h  $t" | sha256sum -c - >/dev/null
+L=$DESTDIR/usr/lib/temren/volatility3; mkdir -p "$L" "$DESTDIR/usr/bin"; unzip -q "$t" -d "$L"
+for c in vol:volatility3.cli volshell:volatility3.cli.volshell; do
+cat > "$DESTDIR/usr/bin/${c%%:*}" <<P
+#!/usr/bin/python3
+import sys
+sys.path.insert(0, "/usr/lib/temren/volatility3")
+from ${c#*:} import main
+sys.exit(main())
+P
+done

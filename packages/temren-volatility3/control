@@ -1,0 +1,10 @@
+Package: temren-volatility3
+Version: 2.28.2-1
+Architecture: all
+Section: utils
+Depends: python3 (>= 3.8), python3-pefile
+Recommends: python3-yara, python3-capstone, python3-pycryptodome
+Homepage: https://github.com/volatilityfoundation/volatility3
+Description: Volatility 3 bellek inceleme aracı
+ Kali deposunda bulunmayan Volatility 3'ün PyPI sürümü. Komutlar: vol,
+ volshell. Sistem Python'unu kullanır, ayrı ortam gerektirmez.

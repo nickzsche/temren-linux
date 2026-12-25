@@ -1,0 +1,3 @@
+#!/bin/sh
+set -e
+find /usr/lib/temren/volatility3 -name __pycache__ -type d -prune -exec rm -rf {} +

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Temren live session
+Exec=/usr/lib/temren/live-session
+OnlyShowIn=XFCE;
+NoDisplay=true

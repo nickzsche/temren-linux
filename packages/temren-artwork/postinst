@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -n "$2" ] && [ -x /usr/sbin/update-initramfs ] && grep -qs '^Theme=temren' /etc/plymouth/plymouthd.conf; then
+  update-initramfs -u    # acilis ekrani initramfs icinde durur
+fi

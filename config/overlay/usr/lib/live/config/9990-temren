@@ -1,0 +1,10 @@
+#!/bin/sh
+. /usr/lib/live/config.sh
+component_was_executed "temren" && exit 0
+echo -n " temren"
+echo "${LIVE_USERNAME}:temren" | chpasswd
+usermod -s /usr/bin/zsh "${LIVE_USERNAME}"
+for g in wireshark kismet dialout; do getent group $g >/dev/null && usermod -aG $g "${LIVE_USERNAME}"; done
+# tzdata, /etc/localtime silinince UTC'ye donuyor; istenen dilimi burada kesinlestir
+for p in ${LIVE_CONFIG_CMDLINE:-$(cat /proc/cmdline)}; do case "$p" in timezone=*) z=${p#timezone=}; [ -e "/usr/share/zoneinfo/$z" ] && ln -sfn "/usr/share/zoneinfo/$z" /etc/localtime && echo "$z" > /etc/timezone;; esac; done
+touch /var/lib/live/config/temren

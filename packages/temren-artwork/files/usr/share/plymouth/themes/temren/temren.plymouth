@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Temren
+Description=Temren Linux
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/temren
+ScriptFile=/usr/share/plymouth/themes/temren/temren.script

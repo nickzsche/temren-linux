@@ -1,0 +1,18 @@
+QWidget { background-color: #12171D; color: #DDE3E9; }
+QLabel, QCheckBox, QRadioButton { background: transparent; }
+QPushButton { background: #1E262F; border: 1px solid #323D49; border-radius: 4px; padding: 7px 16px; }
+QPushButton:hover { border-color: #E8622A; }
+QPushButton:pressed, QPushButton:default { background: #B8481A; border-color: #E8622A; color: #FFFFFF; }
+QPushButton:disabled { color: #5C6773; background: #161C23; border-color: #232B34; }
+QLineEdit, QComboBox, QSpinBox, QListView, QTreeView, QTextEdit { background: #0D1217; border: 1px solid #323D49; border-radius: 4px; padding: 5px; selection-background-color: #B8481A; selection-color: #FFFFFF; }
+QLineEdit:focus, QComboBox:focus { border-color: #E8622A; }
+QComboBox QAbstractItemView { background: #0D1217; selection-background-color: #B8481A; }
+QProgressBar { background: #0D1217; border: 1px solid #323D49; border-radius: 4px; text-align: center; min-height: 18px; }
+QProgressBar::chunk { background: #E8622A; border-radius: 3px; }
+QCheckBox::indicator, QRadioButton::indicator { width: 14px; height: 14px; background: #0D1217; border: 1px solid #6B7783; }
+QCheckBox::indicator { border-radius: 3px; }
+QRadioButton::indicator { border-radius: 8px; }
+QCheckBox::indicator:hover, QRadioButton::indicator:hover { border-color: #E8622A; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: #E8622A; border: 3px solid #0D1217; outline: 1px solid #E8622A; }
+/* Calamares bu etiketleri sabit siyah kalemle cizer; okunmasi icin acik zemin */
+PartitionLabelsView { background: #E9EDF1; border-radius: 4px; }

@@ -1,0 +1,72 @@
+# Temren Linux 2026.4.1 (Bozkır)
+
+Debian ailesinden, Kali rolling deposunu kullanan, XFCE masaüstlü siber güvenlik dağıtımı.
+En az 53 GB disk ve 2 GB RAM ister (4 GB+ önerilir). Canlı çalışır, Calamares ile diske kurulur. BIOS ve UEFI destekler.
+
+## ISO
+`E:\temren-linux\temren-linux-2026.4.1-full-amd64.iso`, yanında SHA256 dosyası.
+
+- **USB'ye yazma:** Rufus'ta **DD Image** modu, balenaEtcher ya da Ventoy. Rufus'un FAT32'li ISO modu kullanılmaz: sıkıştırılmış sistem dosyası 4 GB'tan büyük.
+- **Canlı oturum:** kullanıcı `temren`, parola `temren`.
+- **Kurulum:** masaüstündeki "Temren Linux'u Kur".
+- **Secure Boot kapalı olmalı.** Önyükleyici imzalı değil.
+- **Disk şifreleme:** parola açılışta GRUB'da **ABD klavye düzeniyle** sorulur. Türkçe harf ve düzene göre yeri değişen simge kullanma.
+- **Ağ servisleri** (ssh, veritabanları vb.) kapalı gelir: `sudo systemctl enable --now ssh`.
+- **Güncelleme:** `sudo apt update && sudo apt full-upgrade`.
+
+## Paket deposu
+Adres: https://nickzsche.github.io/temren-linux
+
+| Paket | İçerik |
+|---|---|
+| `temren-desktop` | aşağıdakileri çeken üst paket |
+| `temren-archive-keyring` | imza anahtarı ve apt kaynağı |
+| `temren-artwork` | duvar kâğıtları, GTK/ikon/GRUB/Plymouth temaları |
+| `temren-settings` | sistem kimliği, XFCE düzeni, giriş ekranı, servis politikası |
+| `temren-volatility3` | Volatility 3 (`vol`, `volshell`) |
+
+2026.4 ile kurulmuş sisteme eklemek için:
+
+```
+curl -fLO https://nickzsche.github.io/temren-linux/temren-archive-keyring.deb
+sudo dpkg -i temren-archive-keyring.deb
+sudo apt update && sudo apt install temren-desktop temren-volatility3
+```
+
+### Paket ekleme ya da güncelleme
+`packages/AD/` klasörü açıp pull request gönder:
+
+| Dosya | İş |
+|---|---|
+| `control` | ad, sürüm, bağımlılıklar, açıklama (zorunlu) |
+| `copyright` | lisans (zorunlu) |
+| `files/` | sisteme aynen kopyalanacak dosyalar |
+| `build` | `$DESTDIR` içine dosya üreten betik; indirilen dosyanın SHA256'sı sabitlenmeli |
+| `build-depends` | `build` için gereken Debian paketleri |
+| `postinst`, `prerm`, … | kurulum ve kaldırma betikleri |
+
+- Yerel deneme (Debian 13): `sudo bash tools/build-package.sh AD debs`
+- `main` dalına giren paketi GitHub Actions derler, imzalar, yayımlar ve temiz bir Kali'de kurup dener.
+- **Her değişiklikte `control` içindeki `Version` artırılmalı.** Aynı sürüm ikinci kez yayımlanmaz, eskisi korunur.
+
+## Yeniden derleme
+WSL'de `temren-build` adlı Debian ortamı (E:\wsl\temren-build), çalışma alanı `/work`.
+
+| Betik | İş |
+|---|---|
+| `build/simulate.sh`, `build/fetch.sh` | paketleri çözer, indirir |
+| `build/10-rootfs.sh base` / `tools` | masaüstü tabanı / tüm araçlar |
+| `build/again.sh core` / `full` | kimlik ve ayarlar + ISO |
+| `build/40-…`, `41-…`, `42-…` | sanal makinede Calamares kurulumu ve denetim |
+| `build/50-test-tools.sh` | araçları sanal makine içinde dener |
+
+- Paket listesi: `config/packages/`
+- Yalnızca canlı imaja giren dosyalar: `config/overlay/`
+- Kurulu sisteme paketle gelen dosyalar: `packages/`
+- Görseller: `branding/art/` (Codex ile üretildi)
+
+## Bilinmesi gerekenler
+- Güvenlik araçları ve sistem Kali'nin deposundan, Temren'e özgü paketler kendi depomuzdan güncellenir.
+- `kali-linux-everything` listesinden çıkarılanlar: `kali-linux-wsl`, Kali duvar kâğıtları, `android-sdk`.
+- "Kali" OffSec'in tescilli markasıdır. Dağıtımı herkese açık yayımlamadan önce OffSec'in marka kurallarına bak.
+- Araçları yalnızca sana ait ya da yazılı izin aldığın sistemlerde kullan.

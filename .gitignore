@@ -1,0 +1,7 @@
+_site/
+debs/
+*.iso
+*.deb
+__pycache__/
+*.asc
+.claude/

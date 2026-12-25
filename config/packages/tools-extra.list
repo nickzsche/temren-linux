@@ -1,0 +1,13 @@
+# kali-linux-everything icinde olmayan, tam surume eklenenler
+tor
+torbrowser-launcher
+keepassxc
+remmina
+remmina-plugin-rdp
+remmina-plugin-vnc
+flameshot
+vlc
+wireguard
+gnuradio
+gqrx-sdr
+pipx

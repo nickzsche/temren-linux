@@ -1,0 +1,24 @@
+#!/bin/bash
+# Girdi: DESTDIR (paket koku), REPO (depo koku)
+set -euo pipefail
+ART=$REPO/branding/art; R=$DESTDIR/usr/share
+png=(-strip -define png:exclude-chunks=date,time)
+bg=$R/backgrounds/temren; gt=$R/grub/themes/temren; pt=$R/plymouth/themes/temren
+mkdir -p "$bg" "$gt" "$pt" "$R/pixmaps" "$R/themes" "$R/icons"
+for i in 1 2 3; do convert "$ART/wallpaper-$i.png" -strip -quality 93 "$bg/temren-$i.jpg"; done
+convert "$ART/login.png" "${png[@]}" "$bg/login.png"
+for s in 16 22 24 32 48 64 128 256; do d=$R/icons/hicolor/${s}x$s/apps; mkdir -p "$d"
+  convert "$ART/logo.png" -trim +repage -resize ${s}x$s -gravity center -background none -extent ${s}x$s "${png[@]}" "$d/temren.png"; done
+cp "$R/icons/hicolor/128x128/apps/temren.png" "$R/pixmaps/temren.png"
+# Plymouth
+convert "$ART/logo.png" -trim +repage -resize 200x220 -gravity center -background none -extent 200x220 "${png[@]}" "$pt/logo.png"
+convert -size 220x3 xc:'#1E262F' "${png[@]}" "$pt/track.png"; convert -size 220x3 xc:'#E8622A' "${png[@]}" "$pt/bar.png"
+# GRUB: PNG24 sart, paletli PNG'yi okuyamiyor
+convert "$ART/grub.png" -define png:color-type=2 -depth 8 "${png[@]}" "$gt/background.png"
+convert -size 8x40 xc:'#B8481A' "${png[@]}" "PNG24:$gt/select_c.png"; convert -size 4x40 xc:'#E8622A' "${png[@]}" "PNG24:$gt/select_w.png"; convert -size 4x40 xc:'#B8481A' "${png[@]}" "PNG24:$gt/select_e.png"
+inter=$(find /usr/share/fonts -name 'Inter-Regular.*' | head -1); jb=$(find /usr/share/fonts -name 'JetBrainsMono-Regular.ttf' | head -1)
+[ -n "$inter" ] && [ -n "$jb" ] || { echo "yazi tipi yok"; exit 1; }
+for s in 16 20 40; do grub-mkfont -n "Inter" -s $s -r 0x20-0x17f,0x2010-0x2026 -o "$gt/inter$s.pf2" "$inter"; done
+grub-mkfont -n "JetBrains Mono" -s 16 -r 0x20-0x17f,0x2500-0x259f,0x2190-0x2193 -o "$gt/jbm16.pf2" "$jb"
+# GTK/XFWM temasi ve klasor ikonlari
+python3 "$REPO/packages/temren-artwork/theme.py" / "$DESTDIR"

@@ -1,0 +1,13 @@
+Temren Linux görselleri: logo, duvar kâğıtları ve arka planlar yapay zekâ
+(OpenAI Codex) ile üretilmiştir.
+
+/usr/share/themes/Temren-Dark: Arc temasından (arc-theme) türetilmiştir.
+ Copyright 2015 horst3180, 2019-2022 Jaakko Närhi ve katkıda bulunanlar.
+ Lisans: GPL-3+ . Tam metin: /usr/share/common-licenses/GPL-3
+ Dönüşümün kaynağı: packages/temren-artwork/theme.py
+
+/usr/share/icons/Temren: yalnızca papirus-icon-theme paketine sembolik bağ
+ içerir.
+
+GRUB yazı tipleri Inter (SIL OFL 1.1) ve JetBrains Mono (SIL OFL 1.1)
+ yazı tiplerinden üretilmiştir. Lisans: https://openfontlicense.org

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Temren Linux
+Name[tr]=Temren Linux'u Kur
+Comment=Install the system to disk
+Comment[tr]=Sistemi diske kur
+Exec=/usr/bin/temren-kur
+Icon=temren
+Terminal=false
+Categories=System;

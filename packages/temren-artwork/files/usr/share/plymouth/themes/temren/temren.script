@@ -1,0 +1,28 @@
+Window.SetBackgroundTopColor(0.027, 0.035, 0.051);
+Window.SetBackgroundBottomColor(0.043, 0.059, 0.078);
+W = Window.GetWidth(); H = Window.GetHeight();
+logo = Sprite(Image("logo.png"));
+logo.SetX(W / 2 - 100); logo.SetY(H / 2 - 160);
+track.img = Image("track.png"); track.s = Sprite(track.img);
+track.s.SetX(W / 2 - 110); track.s.SetY(H / 2 + 90);
+bar.src = Image("bar.png"); bar.s = Sprite(); bar.s.SetZ(2);
+bar.s.SetX(W / 2 - 110); bar.s.SetY(H / 2 + 90);
+fun progress_cb(d, p) {
+  w = Math.Int(220 * p); if (w < 2) w = 2;
+  bar.s.SetImage(bar.src.Scale(w, 3));
+}
+Plymouth.SetBootProgressFunction(progress_cb);
+msg = Sprite(); msg.SetZ(5);
+fun show_text(t, y, r, g, b) {
+  i = Image.Text(t, r, g, b, 1, "Inter 13");
+  msg.SetImage(i); msg.SetX(W / 2 - i.GetWidth() / 2); msg.SetY(y); msg.SetOpacity(1);
+}
+fun password_cb(prompt, n) {
+  s = ""; for (k = 0; k < n && k < 40; k++) s += "•";
+  show_text(prompt + "  " + s, H / 2 + 115, 0.87, 0.89, 0.91);
+}
+Plymouth.SetDisplayPasswordFunction(password_cb);
+fun normal_cb() { msg.SetOpacity(0); }
+Plymouth.SetDisplayNormalFunction(normal_cb);
+fun message_cb(t) { show_text(t, H / 2 + 115, 0.55, 0.59, 0.64); }
+Plymouth.SetMessageFunction(message_cb);

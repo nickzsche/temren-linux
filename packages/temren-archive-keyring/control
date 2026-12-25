@@ -1,0 +1,7 @@
+Package: temren-archive-keyring
+Version: 1.0
+Architecture: all
+Section: misc
+Priority: important
+Description: Temren Linux depo anahtarı ve apt kaynağı
+ Temren paket deposunun imza anahtarını ve apt kaynak tanımını kurar.

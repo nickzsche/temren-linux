@@ -1,0 +1,8 @@
+Package: temren-settings
+Version: 2026.4.1
+Architecture: all
+Section: misc
+Depends: temren-artwork
+Description: Temren Linux varsayılan ayarları
+ Sistem kimliği, XFCE masaüstü düzeni, giriş ekranı, GRUB ayarları ve
+ ağ servislerini kapalı tutan systemd politikası.

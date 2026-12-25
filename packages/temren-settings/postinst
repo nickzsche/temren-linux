@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+[ "$1" = configure ] || exit 0
+v=$(. /usr/lib/temren/os-release; echo "$VERSION_ID"); p=$(. /usr/lib/temren/os-release; echo "$PRETTY_NAME")
+# base-files'in dosyalari saptirilir; Kali guncellemesi kimligi geri cevirmez
+for f in /usr/lib/os-release /etc/issue /etc/issue.net; do
+  case "$(dpkg-divert --listpackage "$f")" in
+    temren-settings) ;;
+    LOCAL) dpkg-divert --quiet --local --no-rename --remove "$f"   # 2026.4 imajindan gecis
+      dpkg-divert --quiet --package temren-settings --no-rename --divert "$f.kali" --add "$f";;
+    '') dpkg-divert --quiet --package temren-settings --rename --divert "$f.kali" --add "$f";;
+    *) echo "temren-settings: $f baska pakete ait, atlandi" >&2; continue;;
+  esac
+  case "$f" in
+    */os-release) cp /usr/lib/temren/os-release "$f";;
+    */issue) printf 'Temren Linux %s \\n \\l\n\n' "$v" > "$f";;
+    */issue.net) echo "Temren Linux $v" > "$f";;
+  esac
+done
+printf 'DISTRIB_ID=Temren\nDISTRIB_RELEASE=%s\nDISTRIB_CODENAME=kali-rolling\nDISTRIB_DESCRIPTION="%s"\n' "$v" "$p" > /etc/lsb-release

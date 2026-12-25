@@ -67,7 +67,9 @@ Kapsam denetimi yalnızca `temren tara` ve `temren web` için geçerlidir; nmap'
 | `… --aktif --zaman` | süre tabanlı kör denemeler |
 | `… --aktif --geri-cagri IP:PORT` | SSRF |
 | `… --baslik @oturum.txt --kaydet` | oturumla tarar, bulguları projeye ekler |
-| `temren web erisim https://site --a @a.txt --b @b.txt --isaret a@site.com` | bir hesabın verisi diğerine görünüyor mu |
+| `temren web erisim https://site --giris /login --a-kullanici ali@x.com --b-kullanici veli@x.com --tarayici` | bir hesabın verisi diğerine ya da oturumsuz görünüyor mu |
+| `temren web fark` | son iki tarama arasında yeni çıkan ve artık görünmeyen bulgular |
+| `… --sarif sonuc.sarif --esik yuksek` | otomatik derleme için: SARIF çıktısı; kesin ve yüksek bulguda çıkış kodu 3 |
 | `temren web bagimlilik KLASÖR` | kilit dosyalarındaki bilinen açıklar (ad ve sürümler osv.dev'e gönderilir) |
 | `temren web jwt JETON` | JWT inceler, çevrimdışı |
 | `temren web liste` | elle yapılacak denetimler ve kapsam |

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """temren web: tarayici, JSON, OpenAPI, giris, kalici XSS testleri. Yalnizca 127.0.0.x kullanir."""
-import contextlib, html, http.server, io, json, os, re, secrets, sys, tempfile, threading, unittest
+import contextlib, html, http.server, io, json, os, random, re, secrets, sys, tempfile, threading, unittest
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 B = Path(__file__).parent; sys.path.insert(0, str(B / "files/usr/lib/temren/araclar"))
 from temren_arac import cli, proje
 from temren_arac.web import apitanim, gezgin, tarayici
-from temren_arac.web.aktif import Dinleyici
+from temren_arac.web.aktif import Denetci, Dinleyici
+from temren_arac.web.istemci import Istemci
 
 UYE = {"ali": "dogru-parola"}; ISTEK = []
 SPA = """<html><body><div id=a></div><input id=ara type=text><button id=yeni>Yeni</button><button id=sil>Hesabı sil</button><img src="http://127.0.0.2:%d/izleme.png">
@@ -42,7 +43,7 @@ class Site(http.server.BaseHTTPRequestHandler):
                 e, r = j.get("e"), "e0"
                 if y.endswith("2") and not isinstance(e, str): return s.yaz({"hata": "geçersiz"}, 400, "json")
                 ok = e in UYE if isinstance(e, str) else isinstance(e, dict) and any(all((v != x if o == "$ne" else v == x) for o, x in e.items()) for v in UYE)
-                return s.yaz({"jeton": "x" * 50, "ad": "ali"} if ok else {"hata": "yok"}, 200 if ok else 401, "json")
+                return s.yaz({"jeton": "x" * 50, "ad": "ali"} if ok else {"hata": "yok", "aranan": e}, 200 if ok else 401, "json")
             if m := re.fullmatch(r"/oge/([^/]+)", y): v = unquote(m[1]); return s.yaz("<p>Bulunan: " + v) if v.isdigit() or v.startswith("5") else s.yaz("yok", 404)
             if y == "/defter": return s.yaz('<form method=post action=/defter-yaz><input name=metin></form><form method=post action=/defter2-yaz><input name=metin2></form><a href="/oge/5">o</a><a href="/liste">l</a>')
             if y in ("/defter-yaz", "/defter2-yaz"): C.yorum.append(f.get("metin") if "metin" in f else html.escape(f.get("metin2", ""))); return s.yaz("", 302, Location="/defter")
@@ -62,6 +63,19 @@ class Site(http.server.BaseHTTPRequestHandler):
                 if y == "/panel/2": C.oturum.clear(); return s.yaz("ikinci sayfa <a href=/panel/uc?q=a>3</a>")     # oturum burada duser
                 if y == "/panel/uc": return s.yaz("<html>gizli arama " + q.get("q", "") + "</html>")
                 return s.yaz("Hoş geldin <a href=/panel/2>2</a>")
+            if y == "/harita": return s.yaz("<script src=/paket.js></script><script src=/paket2.js></script>")
+            if y == "/paket.js": return s.yaz('const a="' + "sk_" + "live_" + "aB3" * 9 + '";k="mongodb://user:pass@ornek";\n//# sourceMappingURL=paket.js.map', tur="application/javascript")
+            if y == "/paket2.js": return s.yaz('const a="sk-bu-bir-css-sinifi-adidir-ve-uzun-ama-anahtar-degildir";', tur="application/javascript")
+            if y == "/paket.js.map": return s.yaz({"version": 3, "sources": ["webpack://x/src/gizli.ts"], "sourcesContent": ["const k='" + "AK" + "IA" + "Q3EGRTYUIOPLKJHG" + "'"]}, tur="json")
+            if y == "/barindirma": return s.yaz(f"<link rel=canonical href='https://{html.escape(s.headers.get('X-Forwarded-Host') or 'ornek.com')}/'>")
+            if y == "/hesaplar": return s.yaz("<form method=post action=/hgiris><input name=kul><input type=password name=par></form>")
+            if y == "/hgiris": return s.yaz("", 302, Location="/benim", Set_Cookie=f"h={f['kul'].split('@')[0]}; HttpOnly") if f.get("par") == "p" else s.yaz("<form><input type=password name=x></form>", 403)
+            if y in ("/benim", "/fatura/7", "/fatura2/7"):
+                h = re.search(r"h=(\w+)", s.headers.get("Cookie", ""))
+                if not h: return s.yaz("giriş yap", 401)
+                if y == "/fatura/7": return s.yaz("Fatura: birinci@x.com 100 TL")          # sahibi denetlenmiyor
+                if y == "/fatura2/7": return s.yaz("Fatura: birinci@x.com") if h[1] == "birinci" else s.yaz("yasak", 403)
+                return s.yaz(f"Merhaba {h[1]}@x.com <a href=/fatura/7>f</a><a href=/fatura2/7>g</a>")
             return s.yaz("yok", 404)
 
 class Taban(unittest.TestCase):
@@ -88,10 +102,35 @@ class Yeni(Taban):
         (s.t/"p").write_text("dogru-parola\n"); o, k = s.tara("/panel", "--aktif", "--giris", "/giris", "--kullanici", "ali", "--parola", f"@{s.t/'p'}"); s.assertIn("Giriş yapıldı", o); s.assertIn(("xss", "/panel/uc", "q"), k)       # oturum dusunce yeniden girer
         (s.t/"p").write_text("yanlis"); s.assertEqual(s.kos("web", "tara", s.u + "/panel", "--giris", "/giris", "--kullanici", "ali", "--parola", f"@{s.t/'p'}")[0], 2); s.assertEqual(s.kos("web", "tara", s.u, "--giris", "/giris", "--kullanici", "a", "--parola", "acik")[0], 2)
         s.assertNotIn("dogru-parola", "".join(f.read_text("utf-8") for f in (s.t/"P").rglob("*.json")))
+    def test_gizli_harita_host(s):
+        o, k = s.tara("/harita"); d = {x[0] for x in k}; s.assertLessEqual({"gizli-Stripe gizli anahtarı", "gizli-AWS erişim anahtarı", "kaynak-haritasi"}, d); s.assertFalse({x for x in d if "OpenAI" in x or "Parolalı" in x}); s.assertNotIn("aB3" * 9, "".join(f.read_text("utf-8") for f in (s.t/"P").rglob("*.json")))
+        o, k = s.tara("/barindirma", "--aktif"); s.assertIn("host-basligi", {x[0] for x in k}); s.assertNotIn("host-basligi", {x[0] for x in s.tara("/harita", "--aktif")[1]})
+    def test_fark_sarif_esik(s):
+        r, o, _ = s.kos("web", "tara", s.u + "/harita", "--hiz", "5000", "--sarif", str(s.t/"a.sarif"), "--esik", "kritik"); s.assertEqual(r, 3, o); v = json.loads((s.t/"a.sarif").read_text("utf-8")); s.assertEqual(v["version"], "2.1.0"); c = v["runs"][0]; s.assertEqual({x["ruleId"] for x in c["results"]}, {x["id"] for x in c["tool"]["driver"]["rules"]})
+        s.assertEqual(s.kos("web", "fark")[0], 2); f = next((s.t/"P/w/web").glob("*.json")); d = json.loads(f.read_text("utf-8")); d["bulgular"] = [{**d["bulgular"][0], "anahtar": "eski", "baslik": "Eski sorun"}] + [b for b in d["bulgular"] if "Stripe" not in b["baslik"]]; (f.parent/"0.json").write_text(json.dumps(d))
+        r, o, _ = s.kos("web", "fark"); s.assertEqual(r, 0, o); s.assertRegex(o, r"Yeni: 1\n.*Stripe"); s.assertRegex(o, r"Artık görünmüyor: 1\n.*Eski sorun"); s.assertEqual(s.kos("web", "tara", s.u + "/barindirma", "--hiz", "5000", "--esik", "kritik")[0], 0)
+    def test_erisim_girisli(s):
+        (s.t/"p").write_text("p"); a = ["--giris", "/hesaplar", "--a-kullanici", "birinci@x.com", "--a-parola", f"@{s.t/'p'}", "--b-kullanici", "ikinci@x.com", "--b-parola", f"@{s.t/'p'}", "--hiz", "5000"]; r, o, _ = s.kos("web", "erisim", s.u + "/benim", *a); s.assertEqual(r, 0, o)
+        s.assertRegex(o, r"Yüksek.*B hesabıyla.*\n.*/fatura/7"); s.assertNotRegex(o, r"(?m)^ {8}\S*/fatura2/7"); s.assertNotIn("Kritik", o); a[3] = "ikinci@x.com"; s.assertEqual(s.kos("web", "erisim", s.u + "/benim", *a)[0], 2)
     def test_giris(s):
         g = lambda y, *a: s.kos("web", "giris", s.u + y, "--kullanici", "ali", "--evet", "--hiz", "5000", *a)
         r, o, _ = g("/giris"); s.assertEqual(r, 0, o); s.assertIn("deneme sınırı yok", o); s.assertIn("var olduğunu belli ediyor", o); r, o, _ = g("/giris-guvenli"); s.assertEqual(r, 0, o); s.assertIn("Sınır ya da yavaşlatma görüldü", o); s.assertNotIn("belli ediyor", o)
         s.assertEqual(g("/giris", "--sayi", "5000")[0], 2); s.assertEqual(g("/giris", "--json", '{"a":"b"}')[0], 2); s.assertEqual(s.kos("web", "giris", "http://127.0.0.2/", "--kullanici", "a", "--evet")[0], 2)
+
+class Rastgele(unittest.TestCase):
+    def test_degisken_sayfa(s):
+        """Her istekte degisen sayfalar enjeksiyon sanilmamali."""
+        class Y(http.server.BaseHTTPRequestHandler):
+            def log_message(i, *a): pass
+            def do_GET(i):
+                i.rfile.read(int(i.headers.get("Content-Length", 0))); g = {"a": lambda: "\n".join(f"<li>{random.random()}</li>" for _ in range(random.randint(3, 12))), "b": lambda: random.choice(("tamam", "bekleyin lütfen")), "c": lambda: "<p>x</p>" * random.randint(1, 4)}[i.path[1]]().encode()
+                i.send_response(random.choice((200, 200, 200, 404)) if i.path[1] == "c" else 200); i.send_header("Content-Type", "text/html"); i.send_header("Content-Length", str(len(g))); i.end_headers(); i.wfile.write(g)
+            do_POST = do_GET
+        h = Dinleyici(("127.0.0.1", 0), Y); threading.Thread(target=h.serve_forever, daemon=True).start(); u = f"http://127.0.0.1:{h.server_address[1]}/"
+        with tempfile.TemporaryDirectory() as t:
+            os.environ.update(TEMREN_PROJELER=t + "/P", XDG_CONFIG_HOME=t + "/c"); p = proje.yeni("r", ["127.0.0.1"])
+            for k in range(90): n = gezgin.JsonNokta(u + "abc"[k%3], "POST", {"id": 3}, "") if k % 2 else gezgin.Nokta(u + "abc"[k%3], "GET", [("id", "3")], ""); s.assertEqual([b["kural"] for b in Denetci(Istemci(p, 1e6, encok_istek=10**6)).dene(n)], [])
+        h.shutdown(); h.server_close()
 
 @unittest.skipUnless(tarayici.bul(), "Chromium yok")
 class Ekran(Taban):

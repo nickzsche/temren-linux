@@ -1,17 +1,17 @@
 """temren web ... komutlari."""
-import contextlib, datetime as dt, getpass, json, os, re, secrets, sys, tempfile
+import contextlib, datetime as dt, getpass, hashlib, json, os, re, secrets, sys, tempfile
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from ..ortak import Hata, kalin, renk, soluk, sor, tablo, temiz
 from ..proje import ONEM, ONEM_AD, bulgu_ekle, etkin
 from . import apitanim, bagimlilik, giris, jwt, pasif
-from .aktif import Denetci, GeriCagri, _arindir, benzer
+from .aktif import Denetci, GeriCagri, _arindir, benzer, host_basligi
 from .gezgin import Gezgin
 from .istemci import Istemci, temizle_url
 from .tarayici import Tarayici
 from .kurallar import DURUM, ELLE, OTO, OWASP
 
-SURUM = "1.2"
+SURUM = "1.3"
 RENK = {"kritik": "97;41", "yuksek": "31;1", "orta": "33;1", "dusuk": "36", "bilgi": "2"}
 
 def _baslik(l):
@@ -41,7 +41,7 @@ def tekle(l):
     """Ayni sorunun sayfa sayfa tekrarini birlestirir."""
     s = {}
     for b in l:
-        yer = urlsplit(b["url"]); site = b["kural"] in ("baslik-eksik", "surum-sizmasi", "cerez", "sri", "cors", "http", "eski-tls", "hata-izi", "hata-500", "csrf") or b["kural"].startswith("jwt-")
+        yer = urlsplit(b["url"]); site = b["kural"] in ("baslik-eksik", "surum-sizmasi", "cerez", "sri", "cors", "http", "eski-tls", "hata-izi", "hata-500", "csrf") or b["kural"].startswith(("jwt-", "gizli-"))
         k = "|".join((b["kural"], yer.netloc, "" if site else yer.path, "" if b["kural"] in ("hata-izi", "hata-500") else b.get("param", ""), b["baslik"] if b["kural"] in ("eski-tls", "bagimlilik", "hata-izi") else ""))
         if k in s: s[k].setdefault("diger", set()).add(b["url"] + (f" [{b['param']}]" if b.get("param") else ""))
         else: s[k] = {**b, "anahtar": k}
@@ -98,7 +98,7 @@ def _tara(a, p, u, kod, ist, tar, parola, ilk, geri, durum, bas, l, kesildi, yan
         if g.sayfa: ist.ana = urlsplit(g.sayfa[0].url).hostname; l += pasif.basliklar(g.sayfa[0], https)
         l += pasif.cerezler(ilk, urlsplit(u).scheme == "https")
         for y in g.sayfa: l += pasif.sayfa(y, https)
-        l += pasif.formlar(g); l += pasif.betikler(g); kit = {}
+        l += pasif.formlar(g); l += pasif.betikler(g); l += pasif.haritalar(ist, g); kit = {}
         for y in g.sayfa:
             if "javascript" in y.b("content-type"): kit[bagimlilik.js_surum(y.url, y.metin)] = y.url
         for s in g.betik: kit.setdefault(bagimlilik.js_surum(s), s)
@@ -115,6 +115,7 @@ def _tara(a, p, u, kod, ist, tar, parola, ilk, geri, durum, bas, l, kesildi, yan
         y = ist.iste(kok + secrets.token_hex(6) + "%ff'\"")
         if y: l += [b for b in pasif.sayfa(y, https) if b["kural"] == "hata-izi"]
         if a.aktif:
+            if (b := host_basligi(ist, g.sayfa[0].url if g.sayfa else kok)): l.append(b)
             d = Denetci(ist, a.zaman, geri); yanitsiz = d.yanitsiz; n = [x for x in g.nokta.values() if x.yontem == "GET" or a.form]
             for k, x in enumerate(n, 1):
                 durum(f"Deneniyor {k}/{len(n)}: {x.url}  ({ist.sayi} istek)"); l += d.dene(x)
@@ -139,7 +140,39 @@ def _tara(a, p, u, kod, ist, tar, parola, ilk, geri, durum, bas, l, kesildi, yan
     if not tar and g.sayfa and len(g.sayfa) < 6 and any("javascript" in y.b("content-type") for y in g.sayfa): print("Site JavaScript ile kuruluyor olabilir; daha çok adres için: --tarayici")
     if a.kaydet: kaydet(p, l)
     elif any(b["onem"] != "bilgi" for b in l): print("Bulguları projeye eklemek için --kaydet kullan.")
-    print("Tarama her şeyi bulmaz. Elle yapılacaklar: temren web liste"); return 1 if kesildi else 0
+    print("Tarama her şeyi bulmaz. Elle yapılacaklar: temren web liste")
+    if a.sarif: _sarif(veri, a.sarif)
+    if kesildi: return 1
+    return 3 if a.esik and any(ONEM.index(b["onem"]) <= ONEM.index(a.esik) and b["guven"] == "kesin" for b in l) else 0
+
+def _sarif(v, yol):
+    """SARIF 2.1.0: GitHub code scanning ve benzeri araclar icin."""
+    duzey = {"kritik": ("error", "9.5"), "yuksek": ("error", "8.0"), "orta": ("warning", "5.5"), "dusuk": ("note", "3.0"), "bilgi": ("note", "0.0")}; kural = {}
+    for b in v["bulgular"]: kural.setdefault(b["kural"], {"id": b["kural"], "name": b["baslik"], "shortDescription": {"text": b["baslik"]}, "fullDescription": {"text": b["aciklama"]}, "help": {"text": b["cozum"]}, "properties": {"tags": ["security", f"OWASP-{b['owasp']}:2025"], "security-severity": duzey[b["onem"]][1]}})
+    s = [{"ruleId": b["kural"], "level": duzey[b["onem"]][0], "message": {"text": f"{b['baslik']}: {b['url']}" + (f" [{b['param']}]" if b.get("param") else "")}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": b["url"]}, "region": {"startLine": 1}}}], "partialFingerprints": {"temren/v1": hashlib.sha256(b["anahtar"].encode()).hexdigest()}} for b in v["bulgular"]]
+    try: Path(yol).write_text(json.dumps({"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0", "runs": [{"tool": {"driver": {"name": "temren-web", "version": SURUM, "informationUri": "https://github.com/nickzsche/temren-linux", "rules": list(kural.values())}}, "results": s}]}, ensure_ascii=False, indent=1), "utf-8")
+    except OSError as e: raise Hata(f"{yol} yazılamadı: {e.strerror}") from None
+    print(f"SARIF: {yol}")
+
+def _taramalar(p):
+    s = []
+    for f in sorted((p.yol / "web").glob("*.json")):
+        try: s.append(json.loads(f.read_text("utf-8")))
+        except ValueError: pass
+    return s
+
+def fark(a):
+    p = etkin(); t = _taramalar(p)
+    if not t: raise Hata("Henüz web taraması yok.")
+    son = t[-1]; h = urlsplit(son["adres"]).netloc; once = next((x for x in reversed(t[:-1]) if urlsplit(x["adres"]).netloc == h and x["aktif"] == son["aktif"] and not x["kesildi"]), None)
+    if son["kesildi"]: raise Hata(f"Son tarama yarım kalmış ({son['kesildi']}); karşılaştırma yanıltır.")
+    if not once: raise Hata("Aynı sitede, aynı türde (--aktif) daha önce tamamlanmış tarama yok.")
+    e, y = ({b["anahtar"]: b for b in x["bulgular"]} for x in (once, son)); print(soluk(f"{h}: {once['baslangic']}  →  {son['baslangic']}"))
+    for ad, l in (("Yeni", [y[k] for k in y if k not in e]), ("Artık görünmüyor", [e[k] for k in e if k not in y]), ("Sürüyor", [y[k] for k in y if k in e])):
+        print(f"\n{kalin(ad)}: {len(l)}"); ad != "Sürüyor" and yazdir(l)
+    gez = {urlsplit(u).path for u in son["sayfalar"]}; eksik = [k for k in {urlsplit(u).path for u in once["sayfalar"]} if k not in gez]
+    if eksik: print(renk("\nDikkat: ", "33;1") + f"önceki taramada gezilen {len(eksik)} sayfa bu kez açılmadı; 'artık görünmüyor' düzeldiği anlamına gelmeyebilir.")
+    return 0
 
 def _api(ist, g, yer, u):
     n, adres, atla = apitanim.noktalar(apitanim.yukle(ist, yer), yer if "://" in yer else u)
@@ -171,11 +204,23 @@ def giris_komut(a):
 
 def erisim(a):
     """A hesabiyla gezilen sayfalari B hesabiyla ve oturumsuz ister."""
-    p = etkin(); p.sure_denetle(); u = _url(a.adres); h = urlsplit(u).hostname; hes = {}
-    for ad, x in (("A", a.a), ("B", a.b), ("oturumsuz", None)):
-        if ad == "B" and not x: continue
-        i = Istemci(p, a.hiz, _baslik(x), a.vekil, f"temren-web/{SURUM} (erisim)"); i.izinli(h); i.ana = h; hes[ad] = i
-    g = Gezgin(hes["A"], u, a.sayfa); g.gez(); say = [y for y in g.sayfa if y.durum == 200 and "javascript" not in y.b("content-type")]
+    p = etkin(); p.sure_denetle(); u = _url(a.adres); h = urlsplit(u).hostname; hes = {}; gu = _url(urljoin(u, a.giris)) if a.giris else None
+    if not a.a and not a.a_kullanici: raise Hata("A hesabı gerekli: --a 'Cookie: …' ya da --giris ADRES --a-kullanici AD")
+    if (a.a_kullanici or a.b_kullanici) and not a.giris: raise Hata("Kullanıcı adıyla giriş için --giris ADRES gerekli.")
+    if a.a_kullanici and a.a_kullanici == a.b_kullanici: raise Hata("A ve B farklı hesaplar olmalı.")
+    g = None
+    for ad, x, kul, par in (("A", a.a, a.a_kullanici, a.a_parola), ("B", a.b, a.b_kullanici, a.b_parola), ("oturumsuz", None, None, None)):
+        if ad == "B" and not x and not kul: continue
+        i = Istemci(p, a.hiz, _baslik(x), a.vekil, f"temren-web/{SURUM} (erisim)"); i.izinli(h); i.ana, i.taban = h, u; hes[ad] = i
+        if kul: print(f"{ad} hesabı: {temiz(kul)}"); par = _parola(par)
+        with (Tarayici(i) if a.tarayici and ad != "oturumsuz" else contextlib.nullcontext()) as tar:
+            if kul and not (tar.giris(urljoin(u, a.giris), kul, par) if tar else giris.ac(i, gu, kul, par)): raise Hata(f"{ad} hesabıyla giriş yapılamadı.")
+            if ad == "A":
+                g = Gezgin(i, u, a.sayfa); g.gez()
+                if tar: tar.gez(g, max(5, a.sayfa // 3)); g.gez()
+            elif tar: tar.ac(u); tar.cerez_al()        # sayfanin kendi jetonunu yakalar
+    if not a.isaret and a.a_kullanici and len(a.a_kullanici) > 4 and any(a.a_kullanici in y.metin for y in g.sayfa): a.isaret = a.a_kullanici; print(soluk(f"İşaret: {temiz(a.isaret)}"))
+    say = [y for y in g.sayfa if y.durum == 200 and "javascript" not in y.b("content-type")]
     if not say: raise Hata("A hesabıyla açılan sayfa yok; oturum başlığını denetle.")
     if a.isaret and not any(a.isaret in y.metin for y in say): raise Hata(f"'{a.isaret}' A hesabının hiçbir sayfasında geçmiyor; işaret ya da oturum yanlış.")
     l, ozet = [], []
@@ -238,7 +283,10 @@ def ekle(k, ekle_):
     x.add_argument("--zaman", action="store_true", help="süre tabanlı denemeler, yavaştır"); x.add_argument("--geri-cagri", metavar="IP:PORT", help="SSRF için bu bilgisayarın hedeften ulaşılan adresi"); x.add_argument("--osv", action="store_true", help="JavaScript kitaplıklarını osv.dev'e sorar"); x.add_argument("--liste", metavar="DOSYA", help="ek adresler, satır başına bir tane"); x.add_argument("--istek", type=int, default=5000, help="en çok istek")
     x.add_argument("--tarayici", action="store_true", help="JavaScript siteleri için Chromium ile gezer, XSS'i tarayıcıda doğrular"); x.add_argument("--dis-kaynak", action="store_true", help="tarayıcının dış sunuculardan betik ve stil indirmesine izin verir")
     x.add_argument("--openapi", metavar="ADRES|DOSYA", help="OpenAPI/Swagger tanımı"); x.add_argument("--giris", metavar="ADRES", help="giriş sayfası"); x.add_argument("--kullanici"); x.add_argument("--parola", metavar="@DOSYA", help="verilmezse sorulur")
-    y = ekle_(s, "erisim", "iki hesabın birbirinin verisini görüp görmediğine bakar", erisim); y.add_argument("adres"); y.add_argument("--a", action="append", required=True, metavar="BAŞLIK", help="A hesabı: 'Cookie: …' ya da @dosya"); y.add_argument("--b", action="append", metavar="BAŞLIK", help="B hesabı"); y.add_argument("--isaret", metavar="METİN", help="yalnızca A hesabında görünen metin")
+    y = ekle_(s, "erisim", "iki hesabın birbirinin verisini görüp görmediğine bakar", erisim); y.add_argument("adres"); y.add_argument("--a", action="append", metavar="BAŞLIK", help="A hesabı: 'Cookie: …' ya da @dosya"); y.add_argument("--b", action="append", metavar="BAŞLIK", help="B hesabı"); y.add_argument("--isaret", metavar="METİN", help="yalnızca A hesabında görünen metin")
+    y.add_argument("--giris", metavar="ADRES", help="giriş sayfası"); y.add_argument("--a-kullanici"); y.add_argument("--a-parola", metavar="@DOSYA", help="verilmezse sorulur"); y.add_argument("--b-kullanici"); y.add_argument("--b-parola", metavar="@DOSYA"); y.add_argument("--tarayici", action="store_true", help="JavaScript siteleri için")
+    x.add_argument("--sarif", metavar="DOSYA", help="sonucu SARIF olarak da yazar"); x.add_argument("--esik", choices=ONEM, help="bu önemde ya da üstünde kesin bulgu varsa çıkış kodu 3 olur")
+    ekle_(s, "fark", "son iki taramayı karşılaştırır: yeni çıkan, artık görünmeyen", fark)
     x.add_argument("--baslik", action="append", metavar="BAŞLIK", help="her isteğe eklenir: 'Cookie: …' ya da @dosya")
     for z in (x, y): z.add_argument("--sayfa", type=int, default=100, help="en çok sayfa"); z.add_argument("--hiz", type=float, default=10, help="saniyedeki istek"); z.add_argument("--vekil", metavar="IP:PORT", help="Burp ya da ZAP"); z.add_argument("--kaydet", action="store_true", help="bulguları projeye ekler")
     x = ekle_(s, "giris", "giriş sayfasında deneme sınırı ve hesap adı sızmasına bakar", giris_komut); x.add_argument("adres"); x.add_argument("--kullanici", required=True, help="kendi test hesabın"); x.add_argument("--json", metavar="GÖVDE", help="JSON ile giriş: %%K kullanıcı, %%P parola yerine geçer"); x.add_argument("--sayi", type=int, default=10)

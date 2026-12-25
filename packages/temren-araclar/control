@@ -1,5 +1,5 @@
 Package: temren-araclar
-Version: 1.2
+Version: 1.3
 Architecture: all
 Section: utils
 Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-3.0, nmap, iproute2, util-linux, bsdutils

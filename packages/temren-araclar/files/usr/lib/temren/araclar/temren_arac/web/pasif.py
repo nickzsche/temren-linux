@@ -42,6 +42,7 @@ def sayfa(y, https):
     if y.html and re.search(r"<title>(Index of /|Directory listing for)|<h1>Index of /", m, re.I): yield bulgu("dizin-listesi", "A02", "orta", "Dizin içeriği listeleniyor", y.url, "Klasördeki bütün dosyalar görünüyor.", "Otomatik dizin listesini kapat (Options -Indexes, autoindex off).", m[:600])
     for k, v in parse_qsl(urlsplit(y.url).query):
         if re.fullmatch(r"(php|j|asp)?sess(ion)?_?id|sid|access_?token|auth_?token", k, re.I) and len(v) > 7: yield bulgu("oturum-adreste", "A07", "orta", "Oturum kimliği adreste taşınıyor", y.url, f"'{k}' geçmişe, günlüklere ve başka sitelere (Referer) sızar.", "Oturum kimliğini yalnızca çerezde ya da Authorization başlığında taşı.", param=k)
+    yield from gizliler(y.metin, y.url)
     for t in set(jwt.BUL.findall(m + " " + " ".join(y.hepsi("set-cookie")))):
         for o, onem, b, a, c in jwt.incele(t): yield bulgu("jwt-" + b, o, onem, b, y.url, a, c, t.rpartition(".")[0] + ".…")
 
@@ -85,6 +86,30 @@ def aktarim(ist, url):
     if port == 443:
         y = ist.iste(f"http://{h}/", oturum=False)
         if y and y.durum < 400 and not y.b("location").startswith("https://"): yield bulgu("http", "A04", "orta", "HTTP, HTTPS'e yönlendirilmiyor", f"http://{h}/", "İlk istek şifresiz gidebilir ve araya girilebilir.", "80 numaralı porttan HTTPS'e kalıcı yönlendir.", f"{y.durum}")
+
+GIZLI = [("Özel anahtar", r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----", "kritik"), ("Stripe gizli anahtarı", r"\b[sr]k_live_[0-9A-Za-z]{20,}", "kritik"), ("GitHub jetonu", r"\b(?:gh[pousr]_[0-9A-Za-z]{36}|github_pat_\w{60,})", "kritik"), ("AWS erişim anahtarı", r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b", "yuksek"),
+    ("Slack jetonu", r"\bxox[abprs]-[0-9A-Za-z-]{20,}", "kritik"), ("Anthropic anahtarı", r"\bsk-ant-[\w-]{30,}", "kritik"), ("OpenAI anahtarı", r"\bsk-(?:proj-)?[A-Za-z0-9_-]{40,}", "kritik"), ("SendGrid anahtarı", r"\bSG\.[\w-]{20,}\.[\w-]{40,}", "kritik"), ("Telegram bot jetonu", r"\b\d{8,10}:AA[\w-]{33}\b", "yuksek"),
+    ("Parolalı bağlantı adresi", r"\b(?:mongodb(?:\+srv)?|postgres(?:ql)?|mysql|redis|amqps?)://[^\s:/@\"'`]+:[^\s@\"'`]{3,}@[\w.-]+", "kritik")]
+ORNEK = re.compile(r"example|xxxx|your[-_]|placeholder|<[^>]*>|\$\{|user:pass|:password@|0000000|1234567890", re.I)
+
+def gizliler(metin, url):
+    """Sayfa ve betiklerde acikta kalan anahtarlar. Kanitta degerin yalnizca basi durur."""
+    for ad, k, onem in GIZLI:
+        for m in list(re.finditer(k, metin))[:5]:
+            if ORNEK.search(m[0]) or (ad == "OpenAI anahtarı" and (m[0].startswith("sk-ant-") or not re.search(r"\d", m[0]) or not re.search(r"[A-Z]", m[0]))): continue
+            yield bulgu("gizli-" + ad, "A04", onem, f"Açıkta gizli bilgi: {ad}", url, "Değer herkese gönderilen dosyada duruyor; bulan kişi adınıza kullanabilir.", "Değeri hemen iptal edip yenile; yalnızca sunucuda, gizli bilgi deposunda tut.", f"{m[0][:12]}… ({len(m[0])} karakter)")
+
+def haritalar(ist, g):
+    """Acik kaynak haritalari ozgun kaynak kodu verir."""
+    n = 0
+    for y in g.sayfa:
+        if "javascript" not in y.b("content-type") or n >= 6: continue
+        m = re.search(r"[#@] ?sourceMappingURL=([^\s*]+\.map)", y.metin[-600:]); n += bool(m)
+        z = m and ist.iste(urljoin(y.url, m[1])) if m and urlsplit(urljoin(y.url, m[1])).netloc == g.host else None
+        if not z or z.durum != 200 or not re.search(r'"sources"\s*:', z.metin): continue
+        t = z.metin; dolu = '"sourcesContent"' in t
+        yield bulgu("kaynak-haritasi", "A02", "dusuk" if dolu else "bilgi", "Kaynak haritası herkese açık", z.url, "Uygulamanın özgün kaynak kodu okunabiliyor." if dolu else "Özgün dosya adları görünüyor.", "Canlı derlemede kaynak haritası üretme ya da dışarıya kapat.", ", ".join(re.findall(r'"((?:webpack://|\.\.?/|src/)[^"]{1,120})"', t[:200000])[:15]))
+        yield from gizliler(t, z.url)
 
 _env = lambda b: re.search(rb"(?m)^[A-Z][A-Z0-9_]{2,}\s*=", b) and b"<html" not in b[:500].lower() and b"{" not in b[:1]
 DOSYA = [("/.git/HEAD", lambda b: re.match(rb"ref: refs/|[0-9a-f]{40}\s*$", b), "yuksek", "Git deposu açıkta", "Kaynak kod ve geçmiş indirilebilir."), ("/.env", _env, "kritik", "Ortam dosyası (.env) açıkta", "Parola ve anahtarlar okunabilir."),

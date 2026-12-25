@@ -94,7 +94,7 @@ class Web(unittest.TestCase):
         s.assertEqual([k for k in s.k if k[0].startswith("dosya/")], [("dosya/.env", "/.env")])
     def test_sinirlar(s):
         s.assertFalse([x for x in s.istek if x[3] != "127.0.0.1"], "kapsam disina istek"); s.assertFalse([x for x in s.istek if re.match(r"/(cikis|hesap/sil|api/sil)", x[1])], "sakincali adrese istek")
-        s.assertTrue(all("temren-web/1.2 (" + s.v["kod"] in x[2] for x in s.istek if not re.fullmatch(r"/[0-9a-f]{16}", x[1])))
+        s.assertTrue(all("temren-web/1.3 (" + s.v["kod"] in x[2] for x in s.istek if not re.fullmatch(r"/[0-9a-f]{16}", x[1])))
         s.assertEqual(s.kos("web", "tara", s.u.replace("127.0.0.1", "127.0.0.2"))[0], 2); s.assertEqual(s.kos("web", "tara", "http://ornek.com")[0], 2)
     def test_gizli_ve_kayit(s):
         s.assertNotIn("cokgizli", json.dumps(s.v)); p = proje.etkin(); n = len(p.b["bulgular"]); s.assertGreater(n, 12); s.assertTrue(all(b["owasp"] for b in p.b["bulgular"]))

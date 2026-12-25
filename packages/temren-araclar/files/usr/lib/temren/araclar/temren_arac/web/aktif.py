@@ -34,7 +34,7 @@ class Denetci:
             if not t: s.yanitsiz.append(f"{n.yontem} {n.url} [{ad}]"); continue
             for f in (s.sql, s.nosql, s.xss, s.sablon_komut, s.dosya, s.yonlendirme, s.baslik, s.hata):
                 b = f(n, i, ad, deger, t)
-                if b: b["param"] = ad; b["yontem"] = n.yontem; yield b
+                if b: b["param"] = ad; b["url"] = n.url.split("?")[0]; b["yontem"] = n.yontem; yield b
             if s.geri and (YONLEN.search(ad) or re.match(r"https?:|//|/", deger)): s.geri.gonder(s, n, i, ad)
     def _b(s, kural, onem, baslik, y, yuk, aciklama, cozum, kanit, owasp="A05", guven="kesin"): return bulgu(kural, owasp, onem, baslik, y.url.split("?")[0], aciklama, cozum, f"{y.istek[:1200]}\n\nDenenen değer: {yuk}\nYanıt: HTTP {y.durum}\n{kanit}", guven=guven)
 
@@ -61,7 +61,8 @@ class Denetci:
                 esit = benzer(taban, md) > .985 and yd.durum == t.durum if "OR" not in kalip else benzer(taban, my) > .985 and yy.durum == t.durum and yd.durum < 400
                 if not (ayrik and esit): continue
                 tekrar = [cift(x) for x in (True, False, True, False)]     # rastlantiyi ele
-                if all(y and benzer(m, r) > .985 and y.durum == ry.durum for (_, y, m), (r, ry) in zip(tekrar, [(md, yd), (my, yy)] * 2)): return s._b("sql", "kritik", "SQL enjeksiyonu (koşul tabanlı)", yd, kd, ack, coz, f"Doğru koşul: {kd} → {yd.durum}, {len(yd.govde)} bayt\nYanlış koşul: {ky} → {yy.durum}, {len(yy.govde)} bayt\nÜç denemede de aynı sonuç alındı.")
+                kararli = lambda: all((y := s.g(n, i, d)) and y.durum == t.durum and benzer(taban, _arindir(y.metin)) > .985 for _ in range(6)) and all((c := cift(x))[1] and c[1].durum == ry.durum and benzer(c[2], rm) > .985 for x, rm, ry in ((True, md, yd), (False, my, yy)) * 3)
+                if all(y and benzer(m, r) > .985 and y.durum == ry.durum for (_, y, m), (r, ry) in zip(tekrar, [(md, yd), (my, yy)] * 2)) and kararli(): return s._b("sql", "kritik", "SQL enjeksiyonu (koşul tabanlı)", yd, kd, ack, coz, f"Doğru koşul: {kd} → {yd.durum}, {len(yd.govde)} bayt\nYanlış koşul: {ky} → {yy.durum}, {len(yy.govde)} bayt\nAltı turda da aynı sonuç alındı.")
         if s.zaman and t.sure < 1.5:
             for ek, sifir in (("' AND SLEEP(4)-- -", "' AND SLEEP(0)-- -"), (" AND SLEEP(4)", " AND SLEEP(0)"), ("' AND 1=(SELECT 1 FROM PG_SLEEP(4))-- -", "' AND 1=(SELECT 1 FROM PG_SLEEP(0))-- -"), ("'; WAITFOR DELAY '0:0:4'-- -", "'; WAITFOR DELAY '0:0:0'-- -"), ("; sleep 4", "; sleep 0"), ("$(sleep 4)", "$(sleep 0)")):
                 if ek.startswith(" ") and not d.isdigit(): continue
@@ -71,17 +72,21 @@ class Denetci:
 
     def nosql(s, n, i, ad, d, t):
         """MongoDB islecleri: {"$ne": ...} esitlik denetimini bozuyor mu?"""
-        r = secrets.token_hex(6)
         if isinstance(n, JsonNokta): ist = lambda op, v: s.g(n, i, {op: v})
         elif type(n) is Nokta:
             def ist(op, v): x = Nokta(n.url, n.yontem, [(f"{k}[{op}]", v) if j == i else (k, w) for j, (k, w) in enumerate(n.alan)], ""); q = x.istek(); return s.i.iste(q.pop("url"), **q)
         else: return
-        yok = s.g(n, i, r); ne = ist("$ne", r); eq = ist("$eq", r)
-        if not (yok and ne and eq) or ne.durum >= 400 or SQL.search(ne.metin): return
-        a = lambda y: _arindir(y.metin, r, "")
-        if (benzer(a(yok), a(ne)) < .9 or yok.durum != ne.durum) and benzer(a(yok), a(eq)) > .985 and eq.durum == yok.durum:
-            k = ist("$ne", secrets.token_hex(6)); z = ist("$eq", secrets.token_hex(6))
-            if k and z and k.durum == ne.durum and z.durum == eq.durum: return s._b("nosql", "kritik", "NoSQL enjeksiyonu", ne, '{"$ne": "' + r + '"}', "Sorgu işleçleri kullanıcıdan kabul ediliyor; giriş denetimi atlanabilir, bütün kayıtlar okunabilir.", "Değerin metin olduğunu denetle; nesne ve $ ile başlayan anahtarları reddet.", f"Var olmayan değer: {yok.durum}, {len(yok.govde)} bayt\n$ne: {ne.durum}, {len(ne.govde)} bayt\n$eq: {eq.durum}, {len(eq.govde)} bayt")
+        a = lambda y, r: _arindir(re.sub(r'\{\s*"\$(?:ne|eq)"\s*:\s*("' + r + r'")\s*\}', r'\1', y.metin), r); ilk = None       # geri yazilan islec yanitlari farkli gostermesin
+        for _ in range(3):              # her turda yeni deger: degisken sayfalarda rastlanti elenir
+            r = secrets.token_hex(6); yok, ne = s.g(n, i, r), ist("$ne", r)
+            if not (yok and ne) or ne.durum >= 400 or SQL.search(ne.metin) or not (yok.durum != ne.durum or benzer(a(yok, r), a(ne, r)) < .9): return
+            eq = ist("$eq", r)
+            if not eq or eq.durum != yok.durum or benzer(a(yok, r), a(eq, r)) <= .985 or (ilk and benzer(ilk, a(ne, r)) <= .985): return
+            ilk, bos = a(ne, r), a(yok, r)
+        for op in ("$ne", "$eq") * 5:
+            r = secrets.token_hex(6); y = ist(op, r); h, m = (ne, ilk) if op == "$ne" else (eq, bos)
+            if not y or y.durum != h.durum or benzer(m, a(y, r)) <= .985: return
+        return s._b("nosql", "kritik", "NoSQL enjeksiyonu", ne, '{"$ne": "' + r + '"}', "Sorgu işleçleri kullanıcıdan kabul ediliyor; giriş denetimi atlanabilir, bütün kayıtlar okunabilir.", "Değerin metin olduğunu denetle; nesne ve $ ile başlayan anahtarları reddet.", f"Var olmayan değer: {yok.durum}, {len(yok.govde)} bayt\n$ne: {ne.durum}, {len(ne.govde)} bayt\n$eq: {eq.durum}, {len(eq.govde)} bayt")
 
     def kalici(s, adresler):
         """POST ile gonderilen isaretler baska sayfalarda kodlanmadan cikiyor mu?"""
@@ -141,6 +146,13 @@ class Denetci:
             if m: return s._b("hata-izi", "orta", "Bozuk girdide hata ayrıntısı sızıyor", y, "beklenmeyen tür ya da değer", "Yığın izi ya da çerçeve hata iletisi dosya yollarını ve kod yapısını gösteriyor.", "Hataları merkezi olarak yakala; kullanıcıya genel ileti göster.", kesit(y.metin, m), "A10")
             if y.durum == 500: son = y
         if son: return s._b("hata-500", "dusuk", "Bozuk girdi 500 hatasına yol açıyor", son, "beklenmeyen tür ya da değer", "Girdi denetlenmeden işleniyor; hata ele alınmamış.", "Girdiyi baştan denetle, geçersizse 400 döndür.", son.metin[:300], "A10")
+
+def host_basligi(ist, url):
+    """Host ve X-Forwarded-Host sayfadaki baglantilara yansiyor mu? Ortak onbellegi kirletmemek icin adrese benzersiz deger eklenir."""
+    for ad in ("X-Forwarded-Host", "Host"):
+        h = secrets.token_hex(5) + ".temren.invalid"; u = url + ("&" if "?" in url else "?") + "temren=" + secrets.token_hex(6); y = ist.iste(u, ek={ad: h, "Cache-Control": "no-cache"})
+        m = y and (re.search(rf"^(https?:)?//{re.escape(h)}", y.b("location")) or re.search(rf"(?:href|src|action|content)\s*=\s*[\"']?(?:https?:)?//{re.escape(h)}", y.metin))
+        if m: return bulgu("host-basligi", "A05", "orta", "Host başlığına güveniliyor", url, f"{ad} başlığındaki değer sayfanın bağlantılarına yazılıyor. Parola sıfırlama iletisinde bağlantı saldırganın sitesine çevrilebilir, önbellek zehirlenebilir.", "Site adresini ayardan al; yalnızca beklenen Host değerlerini kabul et, X-Forwarded-Host'u yalnızca kendi vekilinden geldiğinde kullan.", f"{ad}: {h}\nYanıtta: {m[0][:200]}")
 
 class Dinleyici(socketserver.ThreadingTCPServer): allow_reuse_address = daemon_threads = True      # HTTPServer'in aksine DNS sorgusu yapmaz
 

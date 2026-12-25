@@ -7,7 +7,8 @@ R=$W/root-$V; I=$W/iso-$V; OUT=$W/out; mkdir -p $OUT; umount_all "$R"
 # REUSE=1: var olan filesystem.squashfs korunur, yalnizca ISO yeniden paketlenir
 [ "${REUSE:-}" = 1 ] || rm -rf "${I:?}"; mkdir -p "$I/live" "$I/boot/grub/themes"
 k=$(ls "$R"/boot/vmlinuz-* | sort -V | tail -1); cp "$k" "$I/live/vmlinuz"; cp "${k/vmlinuz/initrd.img}" "$I/live/initrd.img"
-[ "$V" = core ] && Z=(-comp zstd -Xcompression-level 3) || Z=(-comp xz -Xdict-size 100%); [ -z "${SIKISTIR:-}" ] || Z=($SIKISTIR)
+# xz %3-4 daha kucuk ama canli acilisi 20 sn, program baslatmayi 7-10 kat yavaslatti (olculdu)
+[ "$V" = core ] && Z=(-comp zstd -Xcompression-level 3) || Z=(-comp zstd -Xcompression-level 22); [ -z "${SIKISTIR:-}" ] || Z=($SIKISTIR)
 # Windows'u bellek sikintisina sokmamak icin: sinirli bellek + onbellegi duzenli bosalt
 ( while sleep 15; do echo 1 > /proc/sys/vm/drop_caches; done ) & DC=$!; trap 'kill $DC 2>/dev/null' EXIT
 [ "${REUSE:-}" = 1 ] && unsquashfs -s "$I/live/filesystem.squashfs" || mksquashfs "$R" "$I/live/filesystem.squashfs" -noappend "${Z[@]}" -b 1M -mem 2G -processors 12 -no-progress -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*' 'var/cache/apt/archives/*' 'boot/initrd*' '... __pycache__'

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=interactsh
+Comment=Kör açıklarda geri bağlantı yakalar
+Exec=/usr/share/kali-menu/exec-in-shell "interactsh-client -h"
+Icon=temren
+Terminal=true
+Categories=kali-web-vulnerability-scanning;
+X-Kali-Package=temren-interactsh

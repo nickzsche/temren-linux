@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Arch Kutusu
+Comment=AUR paketleri için Arch Linux ortamı
+Exec=sh -c "temren kutu olustur && temren kutu gir || read x"
+Icon=temren-kutu
+Terminal=true
+Categories=System;
+Keywords=aur;arch;
+StartupNotify=false

@@ -1,0 +1,10 @@
+Package: temren-hayabusa
+Version: 4.6.0-1
+Architecture: amd64
+Section: utils
+Homepage: https://github.com/Yamato-Security/hayabusa
+Description: Windows olay günlüklerinde tehdit arar
+ EVTX dosyalarını Sigma kurallarıyla tarar, saldırı zaman çizelgesi çıkarır.
+ Kuralları güncellemek için: sudo hayabusa update-rules
+ .
+ Özgün projenin resmî v4.6.0 sürümüdür, değiştirilmemiştir.

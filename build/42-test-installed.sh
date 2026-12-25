@@ -1,6 +1,8 @@
 #!/bin/bash
 # Kurulu sistemi diskten acar, giris yapar, denetler. Kullanim: 42-test-installed.sh bios|uefi plain|luks
 B=$(dirname "$0"); n=$1; S=/work/shots; V(){ python3 $B/vm.py $n "$@"; }
+L=/root/.cache/calamares/session.log
+if V ga "test -e $L" 2>/dev/null && ! V ga "grep -q 'completion: succeeded' $L"; then echo "$n: kurulum bitmemis, makine kapatilmadi"; exit 1; fi
 V ga 'sync' >/dev/null 2>&1; V quit 2>/dev/null; sleep 1; V start $n --keep
 if [ "$2" = luks ]; then sleep 6; V shot $S/$n-luks.png; V type temren2026; V key ret; sleep 12; V shot $S/$n-grub2.png; V key ret; else sleep 4; V shot $S/$n-grub2.png; fi
 V wait 120 || { V shot $S/$n-fail.png; exit 1; }

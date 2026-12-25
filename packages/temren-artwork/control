@@ -1,5 +1,5 @@
 Package: temren-artwork
-Version: 2026.4.1
+Version: 2026.4.1-1
 Architecture: all
 Section: x11
 Depends: papirus-icon-theme

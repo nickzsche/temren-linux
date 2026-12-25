@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+. "$REPO/tools/indir.sh"
+indir https://github.com/projectdiscovery/interactsh/releases/download/v1.4.1/interactsh-client_1.4.1_linux_amd64.zip \
+  1b7e2f1c2f61b36b8d3ce9857f0f338ad7dba47c32274465c77e868bcbc5eeeb a.zip
+unzip -q a.zip interactsh-client; install -Dm755 interactsh-client "$DESTDIR/usr/bin/interactsh-client"
+rm a.zip
+indir https://github.com/projectdiscovery/interactsh/releases/download/v1.4.1/interactsh-server_1.4.1_linux_amd64.zip \
+  b7dde5f294dc4ca5f3ec3d1b9dec5f3ad3939ea77a68e286909c014369f5115e a.zip
+unzip -q a.zip interactsh-server; install -Dm755 interactsh-server "$DESTDIR/usr/bin/interactsh-server"

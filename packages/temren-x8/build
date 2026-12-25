@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+. "$REPO/tools/indir.sh"
+indir https://github.com/Sh1Yo/x8/releases/download/v4.3.0/x86_64-linux-x8.gz \
+  b3e54da4c0cc62163a3485addea6671368ee69342ea5740e56d6d6112196bd0e x8.gz
+gunzip x8.gz; install -Dm755 x8 "$DESTDIR/usr/bin/x8"

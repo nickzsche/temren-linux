@@ -3,7 +3,7 @@
 import contextlib, datetime as dt, io, os, socket, sys, tempfile, threading, unittest
 from pathlib import Path
 B = Path(__file__).parent; sys.path.insert(0, str(B / "files/usr/lib/temren/araclar"))
-from temren_arac import arama, cli, proje, rapor, sistem, tarama
+from temren_arac import arama, cli, proje, rapor, sistem, tarama, tema
 from temren_arac.ortak import Hata, sade, temiz
 
 class Taban(unittest.TestCase):
@@ -91,4 +91,11 @@ class Sistem(Taban):
         for k in ([], ["ara"], ["proje", "yeni"], ["tara"], ["bulgu", "ekle"], ["kutu", "kur"], ["guncelle"]):
             with s.subTest(k), contextlib.redirect_stdout(io.StringIO()) as o, s.assertRaises(SystemExit) as c: cli.main([*k, "-h"])
             s.assertEqual(c.exception.code, 0); s.assertNotIn("usage", o.getvalue())
+class Tema(Taban):
+    def test_tema(s):
+        r, o = s.kos("tema"); s.assertEqual(r, 0); s.assertIn("Gökbörü", o)
+        for a in ("Gökbörü", "GOKBORU", "Kızılelma", "ayaz"): s.assertIn(tema._bul(a), tema.TEMA)
+        with s.assertRaises(Hata): tema._bul("yok")
+        for v in tema.TEMA.values(): s.assertEqual(len(v[7].split(";")), 16)
+        s.assertEqual(s.kos("tema", "sec", "yok")[0], 2); os.environ.pop("DISPLAY", None); s.assertEqual(s.kos("tema", "sec", "tulpar")[0], 2)
 if __name__ == "__main__": unittest.main()

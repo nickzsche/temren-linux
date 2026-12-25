@@ -7,3 +7,4 @@ while [ $(date +%s) -lt $e ]; do
 done
 echo "$n: ${r:-suruyor}"; python3 $B/vm.py $n shot /work/shots/$n-end.png
 python3 $B/vm.py $n ga "grep 'Starting job' $L | sed -n '1p;\$p'; grep -iE 'error|failed|not found' $L | tail -8 | cut -c1-200"
+[ "$r" = BASARILI ]      # suruyor ya da basarisizsa cikis kodu 1; 42 calistirilmamali

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=capa
+Comment=Çalıştırılabilir dosyanın yeteneklerini çıkarır
+Exec=/usr/share/kali-menu/exec-in-shell "capa -h"
+Icon=temren
+Terminal=true
+Categories=kali-digital-forensics;kali-detect;
+X-Kali-Package=temren-capa

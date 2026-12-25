@@ -1,0 +1,11 @@
+Temren Linux görselleri: duvar kâğıtları yapay zekâ
+(OpenAI Codex) ile üretilmiştir.
+
+/usr/share/themes/Temren-*: Arc temasından (arc-theme) türetilmiştir.
+ Copyright 2015 horst3180, 2019-2022 Jaakko Närhi ve katkıda bulunanlar.
+ Lisans: GPL-3+ . Tam metin: /usr/share/common-licenses/GPL-3
+ Dönüşümün kaynağı: packages/temren-artwork/theme.py
+
+/usr/share/icons/Temren-*: yalnızca papirus-icon-theme paketine sembolik bağ
+ içerir.
+

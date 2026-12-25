@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+. "$REPO/tools/indir.sh"
+indir https://github.com/mandiant/capa/releases/download/v10.0.0/capa-v10.0.0-linux.zip \
+  96cb5115f495024a478b0e9f9f77f9027058155589235fbd4c50e7382055fcca a.zip
+unzip -q a.zip capa; install -Dm755 capa "$DESTDIR/usr/bin/capa"

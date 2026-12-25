@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+. "$REPO/tools/indir.sh"
+indir https://github.com/lc/gau/releases/download/v2.2.4/gau_2.2.4_linux_amd64.tar.gz \
+  10e2e248c37cafb0be3f6d2931125296b95cd4186066d596d47fa417237529a9 a.tgz
+tar xzf a.tgz gau; install -Dm755 gau "$DESTDIR/usr/bin/gau"

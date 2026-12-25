@@ -1,0 +1,9 @@
+Package: temren-ek-araclar
+Version: 1.0
+Architecture: all
+Section: metapackages
+Depends: temren-gau, temren-x8, temren-capa, temren-floss, temren-interactsh, temren-hayabusa, temren-cyberchef, temren-volatility3, bat, btop, checksec, duf, eza, fzf, git-delta, grype, gron, kitty, ncdu, neovim, ripgrep, stegseek, yq, zoxide
+Recommends: starship, rofi
+Description: Temren'in ek araçları (üst paket)
+ Kali'nin toplu paketinde bulunmayan güvenlik araçları ve günlük terminal
+ araçları.

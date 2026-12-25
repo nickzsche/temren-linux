@@ -22,7 +22,7 @@ curl -fsSL https://nickzsche.github.io/temren-linux/temren-archive-keyring.deb -
 dpkg-deb --fsys-tarfile "$R/tmp/k.deb" | tar xO ./usr/share/keyrings/temren-archive-keyring.gpg | cmp - "$P/packages/temren-archive-keyring/files/usr/share/keyrings/temren-archive-keyring.gpg"
 chroot "$R" dpkg -i --force-confnew /tmp/k.deb; rm "$R/tmp/k.deb"
 mount_all "$R"; chroot "$R" apt-get -q -o APT::Sandbox::User=root update
-DEBIAN_FRONTEND=noninteractive in_apt "$R" temren-desktop temren-archive-keyring temren-artwork temren-settings temren-araclar $([ "$V" = core ] || echo temren-volatility3)
+DEBIAN_FRONTEND=noninteractive in_apt "$R" temren-desktop temren-archive-keyring temren-artwork temren-settings temren-araclar temren-temalar $([ "$V" = core ] || echo temren-volatility3 temren-ek-araclar numix-icon-theme-circle moka-icon-theme starship)
 eski=$(chroot "$R" apt-get -s -o APT::Sandbox::User=root --with-new-pkgs install $(chroot "$R" dpkg-query -Wf '${Package} ' 'temren-*') | grep '^Inst' || true); umount_all "$R"
 [ -z "$eski" ] || { echo "HATA: guncel olmayan Temren paketi: $eski"; exit 1; }
 chmod 755 "$R"/usr/lib/temren/{post-install,live-session} "$R/usr/bin/temren-kur" "$R/usr/lib/live/config/9990-temren"
@@ -56,6 +56,7 @@ echo temren > /etc/hostname; printf '127.0.0.1\tlocalhost\n127.0.1.1\ttemren\n::
 sed -i 's#^\(\# *\)\?SHELL=.*#SHELL=/usr/bin/zsh#' /etc/default/useradd
 sed -i 's#^\#\?DSHELL=.*#DSHELL=/usr/bin/zsh#' /etc/adduser.conf
 [ ! -f /etc/skel/.zshrc ] || sed -i 's/prompt_symbol=㉿/prompt_symbol=@/; s/%F{%(#.blue.green)}/%F{%(#.red.208)}/g; s/%(#.red.blue)/%(#.red.white)/g; s/%F{blue}\$/%F{208}$/' /etc/skel/.zshrc
+for f in /etc/skel/.bashrc /root/.bashrc /root/.zshrc; do [ ! -f $f ] || sed -i 's/prompt_symbol=㉿/prompt_symbol=@/' $f; done      # JetBrains Mono'da bu isaret yok
 [ ! -x /usr/share/kali-menu/update-kali-menu ] || /usr/share/kali-menu/update-kali-menu || true
 gtk-update-icon-cache -qtf /usr/share/icons/hicolor || true
 gtk-update-icon-cache -qtf /usr/share/icons/Temren || true

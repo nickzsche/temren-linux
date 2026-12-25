@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+. "$REPO/tools/indir.sh"
+indir https://github.com/Yamato-Security/hayabusa/releases/download/v4.6.0/hayabusa-4.6.0-lin-x64-musl.zip \
+  7737543d5b8f9fe5ba63e2bac4d1e2c7f96ecab4a29afa4196dea3920d3b4e4f a.zip
+d=$DESTDIR/usr/lib/temren/hayabusa; mkdir -p "$d" "$DESTDIR/usr/bin"; unzip -q a.zip -d "$d"
+b=$(find "$d" -maxdepth 1 -type f -name "hayabusa-*"); [ "$(echo "$b" | wc -l)" = 1 ]; mv "$b" "$d/hayabusa"
+printf '#!/bin/sh\nexec /usr/lib/temren/hayabusa/hayabusa "$@"\n' > "$DESTDIR/usr/bin/hayabusa"

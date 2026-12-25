@@ -1,0 +1,10 @@
+Package: temren-temalar
+Version: 1.0
+Architecture: all
+Section: x11
+Depends: temren-artwork (>= 2026.4.1-1), papirus-icon-theme
+Recommends: temren-araclar (>= 1.4), numix-icon-theme-circle, moka-icon-theme
+Description: Temren Linux ek temaları ve duvar kâğıtları
+ Gökbörü, Ergenekon, Kızılelma, Tulpar ve açık renkli Ayaz: her biri için
+ pencere teması, klasör ikonları ve iki 4K duvar kâğıdı.
+ Değiştirmek için: Görünüm uygulaması ya da temren tema.

@@ -1,0 +1,10 @@
+Package: temren-cyberchef
+Version: 11.7.0-1
+Architecture: all
+Section: utils
+Depends: xdg-utils
+Homepage: https://github.com/gchq/CyberChef
+Description: Kodlama, şifreleme ve veri çözümleme atölyesi
+ Tarayıcıda, tümüyle çevrimdışı çalışır.
+ .
+ Özgün projenin resmî v11.7.0 sürümüdür, değiştirilmemiştir.

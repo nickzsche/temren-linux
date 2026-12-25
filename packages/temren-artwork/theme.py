@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Arc-Dark -> Temren-Dark ve Papirus -> Temren ikon temasi. Kullanim: theme.py KAYNAK_KOK HEDEF_KOK"""
+"""Arc-Dark -> Temren-Dark ve Papirus -> Temren ikon temasi. Kullanim: theme.py KAYNAK_KOK HEDEF_KOK [AD KAYNAK_TEMA VURGU ZEMIN_TONU|acik KLASOR UST_IKON]"""
 import colorsys, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
-S, R = Path(sys.argv[1]), Path(sys.argv[2]); SRC = S/"usr/share/themes/Arc-Dark"; DST = R/"usr/share/themes/Temren-Dark"
+S, R = Path(sys.argv[1]), Path(sys.argv[2]); AD, KAYNAK, VURGU, ZEMIN, KLASOR, UST = sys.argv[3:9] if len(sys.argv) > 3 else ("Temren-Dark", "Arc-Dark", None, "0.585", "deeporange", "Papirus-Dark")
+SRC = S/"usr/share/themes"/KAYNAK; DST = R/"usr/share/themes"/AD; IKON = "Temren" if VURGU is None else AD; ACIK = ZEMIN == "acik"
+VH, VS, VL = 0.049, .81, .86
+if VURGU: VH, l, VS = colorsys.rgb_to_hls(*(int(VURGU[i:i+2], 16)/255 for i in (0, 2, 4))); VL = l/.604      # Arc mavisinin acikligi .604
 
 def conv(r, g, b):
     h, l, s = colorsys.rgb_to_hls(r/255, g/255, b/255)
     if s > .45 and .5 < h < .68 and l > .2:            # mavi vurgu -> bakir
-        h, s, l = 0.049, .81, l*.86
-    elif s < .3 and l < .45:                           # gri zemin -> antrasit
-        h, s, l = 0.585, min(s*1.3, .28), l*.44
+        h, s, l = VH, VS, min(l*VL, .97) if not ACIK or l < .8 else l
+    elif not ACIK and s < .3 and l < .45:                           # gri zemin -> antrasit
+        h, s, l = float(ZEMIN), min(s*1.3, .28) * (1 if VURGU is None or ZEMIN == '0.585' else .6), l*.44
     return tuple(round(c*255) for c in colorsys.hls_to_rgb(h, l, s))
 
 def css(t):
@@ -54,20 +57,23 @@ for v in ("gtk-3.0", "gtk-4.0"):
         (t/"t.xml").write_text("\n".join(xml) + "</gresource></gresources>")
         subprocess.check_call(["glib-compile-resources", "--sourcedir", t, "--target", g, t/"t.xml"])
     for c in DST.glob(f"{v}/*.css"): c.write_text(c.read_text().replace(old, new))
-(DST/"index.theme").write_text("[Desktop Entry]\nType=X-GNOME-Metatheme\nName=Temren-Dark\nEncoding=UTF-8\n\n[X-GNOME-Metatheme]\nGtkTheme=Temren-Dark\nMetacityTheme=Temren-Dark\nIconTheme=Temren\n")
+(DST/"index.theme").write_text("[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\nEncoding=UTF-8\n\n[X-GNOME-Metatheme]\nGtkTheme=%s\nMetacityTheme=%s\nIconTheme=%s\n" % (AD, AD, AD, IKON))
 
-ic = R/"usr/share/icons"; T = ic/"Temren"; shutil.rmtree(T, ignore_errors=True); T.mkdir()
+ic = R/"usr/share/icons"; T = ic/IKON; shutil.rmtree(T, ignore_errors=True); T.mkdir()
 dirs, n = [], 0
 for sz in ("16x16", "22x22", "24x24", "32x32", "48x48", "64x64"):
     s = S/"usr/share/icons/Papirus"/sz/"places"
     if not s.is_dir(): continue
     o = T/sz/"places"; o.mkdir(parents=True); dirs.append(sz)
     for f in sorted(os.listdir(s)):
-        m = re.match(r"(folder|user)-deeporange(-.*)?\.svg$", f)
-        if m:
-            nm = (m[1] + (m[2] or "")) + ".svg"
-            (o/nm).symlink_to(f"/usr/share/icons/Papirus/{sz}/places/{f}"); n += 1
-assert n > 100, "Papirus deeporange klasorleri bulunamadi"
-idx = "[Icon Theme]\nName=Temren\nInherits=Papirus-Dark,Papirus,Adwaita,hicolor\nDirectories=" + ",".join(f"{d}/places" for d in dirs) + "\n"
+        # Papirus'un varsayilan (mavi) klasorune cozulen her adi secilen renge baglar: folder, folder-publicshare, folder-home, inode-directory...
+        m = re.match(r"(folder|user)-blue(-.*)?\.svg$", os.path.basename(os.path.realpath(s/f))); q = re.match(r"(folder|user)-%s(-.*)?\.svg$" % KLASOR, f)
+        if q: nm, hedef = q[1] + (q[2] or "") + ".svg", f
+        elif m and not re.match(r"(folder|user)-blue", f): nm, hedef = f, f"{m[1]}-{KLASOR}{m[2] or ''}.svg"
+        else: continue
+        if (s/hedef).exists() and not (o/nm).is_symlink(): (o/nm).symlink_to(f"/usr/share/icons/Papirus/{sz}/places/{hedef}"); n += 1
+    if not (o/"folder.svg").is_symlink(): (o/"folder.svg").symlink_to(f"/usr/share/icons/Papirus/{sz}/places/folder-{KLASOR}.svg")
+assert n > 100, f"Papirus {KLASOR} klasorleri bulunamadi"
+idx = "[Icon Theme]\nName=%s\nInherits=%s,Papirus,Adwaita,hicolor\nDirectories=" % (IKON, UST) + ",".join(f"{d}/places" for d in dirs) + "\n"
 for d in dirs: idx += f"\n[{d}/places]\nContext=Places\nSize={d.split('x')[0]}\nType=Fixed\n"
 (T/"index.theme").write_text(idx); print("tema tamam, klasor ikonu:", n)

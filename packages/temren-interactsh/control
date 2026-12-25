@@ -1,0 +1,11 @@
+Package: temren-interactsh
+Version: 1.4.1-1
+Architecture: amd64
+Section: utils
+Homepage: https://github.com/projectdiscovery/interactsh
+Description: Kör açıklarda geri bağlantı yakalar
+ Hedefin DNS, HTTP ve SMTP geri bağlantılarını gösterir. İstemci varsayılan
+ olarak projenin ortak sunucusunu kullanır; gizli işlerde interactsh-server
+ ile kendi sunucunu kur.
+ .
+ Özgün projenin resmî v1.4.1 sürümüdür, değiştirilmemiştir.

@@ -19,7 +19,7 @@ def terminalde(komut):
 
 class Pencere(Gtk.ApplicationWindow):
     def __init__(s, app):
-        super().__init__(application=app, title="Temren Merkez", default_width=1080, default_height=640, icon_name="temren")
+        super().__init__(application=app, title="Temren Merkez", default_width=1080, default_height=640, icon_name="temren-merkez")
         s.hepsi = araclar(); s.kat = None
         b = Gtk.HeaderBar(show_close_button=True, title="Temren Merkez"); s.set_titlebar(b)
         for ad, k in (("Güncelle", "temren guncelle"), ("Sistemi denetle", "temren denetle")):
@@ -103,4 +103,5 @@ def main():
         if not w:
             c = Gtk.CssProvider(); c.load_from_data(CSS); Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), c, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION); w = Pencere(a); w.show_all()
         w.present()
+        if "--web" in sys.argv: sys.argv.remove("--web"); GLib.idle_add(lambda: w.web() and False)
     app.connect("activate", etkinles); return app.run(sys.argv[:1])

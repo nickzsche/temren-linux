@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+bg=$DESTDIR/usr/share/backgrounds/temren; mkdir -p "$bg" "$DESTDIR/usr/share/themes" "$DESTDIR/usr/share/icons"
+for f in "$REPO"/branding/art/tema/*.png; do convert "$f" -strip -quality 91 "$bg/$(basename "${f%.png}").jpg" & done; wait
+[ "$(ls "$bg" | wc -l)" = "$(ls "$REPO"/branding/art/tema/*.png | wc -l)" ]
+t(){ python3 "$REPO/packages/temren-artwork/theme.py" / "$DESTDIR" "$@" & }
+#  ad                kaynak    vurgu    zemin tonu  klasor     ust ikon temasi
+t  Temren-Gokboru    Arc-Dark  4A90C2   0.585       blue       Papirus-Dark
+t  Temren-Ergenekon  Arc-Dark  3FA36B   0.43        green      Papirus-Dark
+t  Temren-Kizilelma  Arc-Dark  C8323C   0.97        red        Papirus-Dark
+t  Temren-Tulpar     Arc-Dark  8B5FBF   0.72        violet     Papirus-Dark
+t  Temren-Ayaz       Arc-Lighter     2F86B8   acik        cyan       Papirus-Light
+wait
+[ "$(ls -d "$DESTDIR"/usr/share/themes/*/index.theme "$DESTDIR"/usr/share/icons/*/index.theme | wc -l)" = 10 ]

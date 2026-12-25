@@ -1,0 +1,10 @@
+Package: temren-capa
+Version: 10.0.0-1
+Architecture: amd64
+Section: utils
+Homepage: https://github.com/mandiant/capa
+Description: Çalıştırılabilir dosyanın yeteneklerini çıkarır
+ Zararlı yazılım incelemesi: dosyanın ağ, şifreleme, kalıcılık gibi neler
+ yapabildiğini MITRE ATT&CK eşlemesiyle listeler. Dosyayı çalıştırmaz.
+ .
+ Özgün projenin resmî v10.0.0 sürümüdür, değiştirilmemiştir.

@@ -1,5 +1,5 @@
 Package: temren-settings
-Version: 2026.4.1-1
+Version: 2026.4.2
 Architecture: all
 Section: misc
 Depends: temren-artwork

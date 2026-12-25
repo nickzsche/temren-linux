@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=gau
+Comment=Alan adının bilinen adreslerini arşivlerden toplar
+Exec=/usr/share/kali-menu/exec-in-shell "gau --help"
+Icon=temren
+Terminal=true
+Categories=kali-reconnaissance;kali-web-scanning;
+X-Kali-Package=temren-gau

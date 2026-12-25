@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+. "$REPO/tools/indir.sh"
+indir https://github.com/mandiant/flare-floss/releases/download/v3.2.0/floss-v3.2.0-linux.zip \
+  c449366960b688769b6510662cd6db6a3bf9edada4e8a8878056becd324df52c a.zip
+unzip -q a.zip floss; install -Dm755 floss "$DESTDIR/usr/bin/floss"

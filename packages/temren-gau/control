@@ -1,0 +1,10 @@
+Package: temren-gau
+Version: 2.2.4-1
+Architecture: amd64
+Section: utils
+Homepage: https://github.com/lc/gau
+Description: Alan adının bilinen adreslerini arşivlerden toplar
+ Wayback Machine, Common Crawl, OTX ve urlscan kayıtlarından eski adresleri
+ getirir. Hedefe istek göndermez.
+ .
+ Özgün projenin resmî v2.2.4 sürümüdür, değiştirilmemiştir.

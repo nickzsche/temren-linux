@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+. "$REPO/tools/indir.sh"
+indir https://github.com/gchq/CyberChef/releases/download/v11.7.0/CyberChef_2380912b8dc8bff57db7bee5826f03ce1ea9cbba.zip \
+  8860c4eea8b35e6a1d2ab1ad34a207494787fdce4141f7b60b8b3837fb3a7acd a.zip
+d=$DESTDIR/usr/share/temren/cyberchef; mkdir -p "$d" "$DESTDIR/usr/bin"; unzip -q a.zip -d "$d"
+h=$(find "$d" -maxdepth 1 -name "CyberChef*.html"); [ -s "$h" ]; mv "$h" "$d/index.html"
+printf '#!/bin/sh\nexec xdg-open file:///usr/share/temren/cyberchef/index.html\n' > "$DESTDIR/usr/bin/cyberchef"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CyberChef
+Comment=Kodlama, şifreleme ve veri çözümleme atölyesi
+Exec=cyberchef
+Icon=temren
+Terminal=false
+Categories=kali-digital-forensics;kali-hash-identification;
+X-Kali-Package=temren-cyberchef

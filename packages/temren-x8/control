@@ -1,0 +1,9 @@
+Package: temren-x8
+Version: 4.3.0-1
+Architecture: amd64
+Section: utils
+Homepage: https://github.com/Sh1Yo/x8
+Description: Gizli HTTP parametrelerini bulur
+ Sayfanın kabul ettiği ama göstermediği parametreleri yanıt farkından çıkarır.
+ .
+ Özgün projenin resmî v4.3.0 sürümüdür, değiştirilmemiştir.

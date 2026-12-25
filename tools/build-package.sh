@@ -13,7 +13,8 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; export DESTDIR=$t/kok; mkdir -p "$DESTD
 cp "$d/copyright" "$DESTDIR/usr/share/doc/$n/copyright"
 # izinler: klasor 755, dosya 644, betikler 755
 find "$DESTDIR" -type d -exec chmod 755 {} +; find "$DESTDIR" -type f -exec chmod 644 {} +
-for x in usr/bin usr/sbin usr/lib/temren; do [ ! -d "$DESTDIR/$x" ] || find "$DESTDIR/$x" -maxdepth 1 -type f | while read -r s; do if [ "$(head -c2 "$s")" = '#!' ]; then chmod 755 "$s"; fi; done; done
+find "$DESTDIR" -type f \( -path '*/usr/bin/*' -o -path '*/usr/sbin/*' \) -exec chmod 755 {} +
+[ ! -d "$DESTDIR/usr/lib/temren" ] || find "$DESTDIR/usr/lib/temren" -maxdepth 2 -type f | while read -r s; do case "$(head -c4 "$s" | tr -d '\0')" in '#!'*|$'\x7fELF') chmod 755 "$s";; esac; done
 for s in preinst postinst prerm postrm; do [ ! -f "$d/$s" ] || install -m755 "$d/$s" "$DESTDIR/DEBIAN/$s"; done
 (cd "$DESTDIR"; [ ! -d etc ] || find etc -type f -printf '/%p\n' | sort > DEBIAN/conffiles
  find . -path ./DEBIAN -prune -o -type f -printf '%P\0' | sort -z | xargs -0 md5sum > DEBIAN/md5sums)

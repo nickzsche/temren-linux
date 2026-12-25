@@ -1,10 +1,10 @@
-# Temren Linux 2026.4.1 (Bozkır)
+# Temren Linux 2026.4.2 (Bozkır)
 
 Debian ailesinden, Kali rolling deposunu kullanan, XFCE masaüstlü siber güvenlik dağıtımı.
 En az 53 GB disk ve 2 GB RAM ister (4 GB+ önerilir). Canlı çalışır, Calamares ile diske kurulur. BIOS ve UEFI destekler.
 
 ## ISO
-`E:\temren-linux\temren-linux-2026.4.1-full-amd64.iso`, yanında SHA256 dosyası.
+`E:\temren-linux\temren-linux-2026.4.2-full-amd64.iso`, yanında SHA256 dosyası.
 
 - **USB'ye yazma:** Rufus'ta **DD Image** modu, balenaEtcher ya da Ventoy. Rufus'un FAT32'li ISO modu kullanılmaz: sıkıştırılmış sistem dosyası 4 GB'tan büyük.
 - **Canlı oturum:** kullanıcı `temren`, parola `temren`.
@@ -24,6 +24,9 @@ Adres: https://nickzsche.github.io/temren-linux
 | `temren-artwork` | duvar kâğıtları, GTK/ikon/GRUB/Plymouth temaları |
 | `temren-settings` | sistem kimliği, XFCE düzeni, giriş ekranı, servis politikası |
 | `temren-araclar` | `temren` komutu ve Temren Merkez uygulaması |
+| `temren-temalar` | beş ek tema ve on duvar kâğıdı |
+| `temren-ek-araclar` | aşağıdaki ek araçları çeken üst paket |
+| `temren-gau`, `temren-x8`, `temren-capa`, `temren-floss`, `temren-hayabusa`, `temren-interactsh`, `temren-cyberchef` | Kali deposunda olmayan araçların resmî sürümleri |
 | `temren-volatility3` | Volatility 3 (`vol`, `volshell`) |
 
 2026.4 ile kurulmuş sisteme eklemek için:
@@ -53,6 +56,20 @@ Menüde ve dock'ta **Temren Merkez**: araçları Türkçe arar, kategoriye göre
 | `temren kutu olustur`, `temren kutu kur PAKET` | AUR için Arch kutusu |
 
 Kapsam denetimi yalnızca `temren tara` ve `temren web` için geçerlidir; nmap'i ya da başka bir aracı doğrudan çalıştırırsan devreye girmez.
+
+### Temalar
+Menüde **Görünüm**, terminalde `temren tema`. Pencere, klasör ikonları, duvar kâğıdı ve terminal renkleri birlikte değişir.
+
+| Tema | Renk |
+|---|---|
+| Bozkır (varsayılan) | bakır |
+| Gökbörü | çelik mavisi |
+| Ergenekon | yeşil |
+| Kızılelma | kırmızı |
+| Tulpar | mor |
+| Ayaz | açık renk, buz mavisi |
+
+`temren tema sec tulpar`, `temren tema duvar 5`, `temren tema duvar ~/resim.jpg`, `temren tema ikon Numix-Circle`
 
 ### OWASP Top 10 (2025): `temren web`
 | Komut | İş |

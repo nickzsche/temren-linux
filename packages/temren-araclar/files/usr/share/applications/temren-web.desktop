@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Web Testi
+Comment=OWASP Top 10 denetimi
+Exec=temren-merkez --web
+Icon=temren-web
+Terminal=false
+Categories=System;Network;
+Keywords=owasp;web;zafiyet;
+StartupNotify=true

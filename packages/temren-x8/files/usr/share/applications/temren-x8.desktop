@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=x8
+Comment=Gizli HTTP parametrelerini bulur
+Exec=/usr/share/kali-menu/exec-in-shell "x8 --help"
+Icon=temren
+Terminal=true
+Categories=kali-web-scanning;
+X-Kali-Package=temren-x8

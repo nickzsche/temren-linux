@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Görünüm
+Comment=Tema, duvar kâğıdı ve ikon seç
+Exec=temren-gorunum
+Icon=temren-gorunum
+Terminal=false
+Categories=Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;
+Keywords=tema;duvar;ikon;renk;theme;wallpaper;
+StartupNotify=true

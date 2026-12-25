@@ -1,6 +1,8 @@
 #!/bin/bash
-# Dosyalar files/ altinda; burada yalnizca testler calisir
+# Kod files/ altinda; burada simgeler uretilir ve testler calisir
 set -euo pipefail
+for f in merkez web proje denetle kutu gorunum; do for s in 16 22 24 32 48 64 128 256; do d=$DESTDIR/usr/share/icons/hicolor/${s}x$s/apps; mkdir -p "$d"
+  convert "$REPO/branding/art/simge/$f.png" -trim +repage -resize ${s}x$s -gravity center -background none -extent ${s}x$s -strip -define png:exclude-chunks=date,time "$d/temren-$f.png"; done; done
 export PYTHONDONTWRITEBYTECODE=1
 python3 "$REPO/packages/temren-araclar/test.py"
 python3 "$REPO/packages/temren-araclar/test_web.py"

@@ -10,10 +10,10 @@ navigation: widget
 strings:
   productName: "Temren Linux"
   shortProductName: "Temren"
-  version: "2026.4.1"
-  shortVersion: "2026.4.1"
-  versionedName: "Temren Linux 2026.4.1"
-  shortVersionedName: "Temren 2026.4.1"
+  version: "2026.4.2"
+  shortVersion: "2026.4.2"
+  versionedName: "Temren Linux 2026.4.2"
+  shortVersionedName: "Temren 2026.4.2"
   bootloaderEntryName: "Temren"
 images:
   productLogo: "logo.png"

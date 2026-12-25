@@ -1,0 +1,9 @@
+Package: temren-floss
+Version: 3.2.0-1
+Architecture: amd64
+Section: utils
+Homepage: https://github.com/mandiant/flare-floss
+Description: Zararlı yazılımdaki gizlenmiş metinleri çözer
+ strings gibi çalışır, ek olarak yığında kurulan ve şifreli metinleri bulur.
+ .
+ Özgün projenin resmî v3.2.0 sürümüdür, değiştirilmemiştir.

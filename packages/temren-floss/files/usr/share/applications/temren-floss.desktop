@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=floss
+Comment=Zararlı yazılımdaki gizlenmiş metinleri çözer
+Exec=/usr/share/kali-menu/exec-in-shell "floss -h"
+Icon=temren
+Terminal=true
+Categories=kali-digital-forensics;kali-detect;
+X-Kali-Package=temren-floss

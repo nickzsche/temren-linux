@@ -1,7 +1,7 @@
 #!/bin/bash
 # Canli ISO'yu acar ve Calamares ile kurar. Kullanim: 40-test-install.sh bios|uefi plain|luks core|full DISK
 # Ekran goruntuleri: /work/shots/<vm>-*.png
-B=$(dirname "$0"); n=$1; mode=$2; I=/work/out/temren-linux-2026.4.1-$3-amd64.iso; S=/work/shots; mkdir -p $S
+B=$(dirname "$0"); n=$1; mode=$2; I=/work/out/temren-linux-2026.4.2-$3-amd64.iso; S=/work/shots; mkdir -p $S
 V(){ python3 $B/vm.py $n "$@"; }; next(){ V click 1033 742; sleep 2.5; }
 V quit 2>/dev/null; sleep 1
 V start $n $I --disk $4; sleep 7; V shot $S/$n-grub.png; V key ret; V wait 150 || exit 1

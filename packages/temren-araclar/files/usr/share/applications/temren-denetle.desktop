@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sistem Denetimi
+Comment=Bu bilgisayarın güvenlik ayarlarına bakar
+Exec=sh -c "temren denetle; echo; echo Kapatmak için Enter; read x"
+Icon=temren-denetle
+Terminal=true
+Categories=System;
+Keywords=güvenlik;denetim;
+StartupNotify=false

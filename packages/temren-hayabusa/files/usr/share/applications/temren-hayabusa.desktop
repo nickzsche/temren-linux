@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=hayabusa
+Comment=Windows olay günlüklerinde tehdit arar
+Exec=/usr/share/kali-menu/exec-in-shell "hayabusa help"
+Icon=temren
+Terminal=true
+Categories=kali-digital-forensics;kali-detect;kali-respond;
+X-Kali-Package=temren-hayabusa

@@ -1,4 +1,4 @@
 #!/bin/sh
 # Calamares'i canli kullanicinin ekraninda root olarak acar
 xhost +si:localuser:root >/dev/null
-exec sudo env DISPLAY="$DISPLAY" LANG="${LANG:-en_US.UTF-8}" QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME=gtk3 GTK_THEME=Temren-Dark calamares "$@"
+exec sudo env DISPLAY="$DISPLAY" LANG="${LANG:-en_US.UTF-8}" QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME=gtk3 GTK_THEME=Temren-Dark systemd-inhibit --what=sleep:idle:handle-lid-switch --who=Temren --why=Kurulum calamares "$@"

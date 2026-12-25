@@ -6,5 +6,8 @@ f=$d/temren-kur.desktop
 cp /usr/share/applications/temren-kur.desktop "$f"; chmod +x "$f"
 gio set -t string "$f" metadata::xfce-exe-checksum "$(sha256sum "$f" | cut -d' ' -f1)" 2>/dev/null
 pkill -x light-locker
+# guc yoneticisi DPMS'i yeniden acar: ayari kendisinden kapat, yoksa uzun kurulumda ekran kararir
+g(){ xfconf-query -c xfce4-power-manager -p "/xfce4-power-manager/$1" -n -t "$2" -s "$3"; }
+g dpms-enabled bool false; g blank-on-ac int 0; g blank-on-battery int 0; g inactivity-on-ac uint 0; g inactivity-on-battery uint 0
 xset s off -dpms
 exit 0

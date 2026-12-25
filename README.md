@@ -1,7 +1,7 @@
 # Temren Linux 2026.4.2 (Bozkır)
 
 Debian ailesinden, Kali rolling deposunu kullanan, XFCE masaüstlü siber güvenlik dağıtımı.
-En az 53 GB disk ve 2 GB RAM ister (4 GB+ önerilir). Canlı çalışır, Calamares ile diske kurulur. BIOS ve UEFI destekler.
+En az 55 GB disk ve 2 GB RAM ister (4 GB+ önerilir). Canlı çalışır, Calamares ile diske kurulur. BIOS ve UEFI destekler.
 
 ## ISO
 `E:\temren-linux\temren-linux-2026.4.2-full-amd64.iso`, yanında SHA256 dosyası.

@@ -23,7 +23,7 @@ dpkg-deb --fsys-tarfile "$R/tmp/k.deb" | tar xO ./usr/share/keyrings/temren-arch
 chroot "$R" dpkg -i --force-confnew /tmp/k.deb; rm "$R/tmp/k.deb"
 mount_all "$R"; chroot "$R" apt-get -q -o APT::Sandbox::User=root update
 DEBIAN_FRONTEND=noninteractive in_apt "$R" temren-desktop temren-archive-keyring temren-artwork temren-settings temren-araclar temren-temalar $([ "$V" = core ] || echo temren-volatility3 temren-ek-araclar numix-icon-theme-circle moka-icon-theme starship)
-eski=$(chroot "$R" apt-get -s -o APT::Sandbox::User=root --with-new-pkgs install $(chroot "$R" dpkg-query -Wf '${Package} ' 'temren-*') | grep '^Inst' || true); umount_all "$R"
+eski=$(chroot "$R" apt list --upgradable 2>/dev/null | grep '^temren-' || true); umount_all "$R"
 [ -z "$eski" ] || { echo "HATA: guncel olmayan Temren paketi: $eski"; exit 1; }
 chmod 755 "$R"/usr/lib/temren/{post-install,live-session} "$R/usr/bin/temren-kur" "$R/usr/lib/live/config/9990-temren"
 # --- gorseller ---

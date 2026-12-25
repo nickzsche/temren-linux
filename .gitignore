@@ -5,3 +5,4 @@ debs/
 __pycache__/
 *.asc
 .claude/
+.playwright-mcp/

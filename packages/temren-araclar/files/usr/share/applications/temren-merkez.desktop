@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Temren Merkez
+Comment=Güvenlik araçlarını bul ve aç
+Exec=temren-merkez
+Icon=temren
+Terminal=false
+Categories=System;
+Keywords=araç;ara;kali;güvenlik;tool;
+StartupNotify=true

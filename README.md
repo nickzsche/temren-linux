@@ -23,6 +23,7 @@ Adres: https://nickzsche.github.io/temren-linux
 | `temren-archive-keyring` | imza anahtarı ve apt kaynağı |
 | `temren-artwork` | duvar kâğıtları, GTK/ikon/GRUB/Plymouth temaları |
 | `temren-settings` | sistem kimliği, XFCE düzeni, giriş ekranı, servis politikası |
+| `temren-araclar` | `temren` komutu ve Temren Merkez uygulaması |
 | `temren-volatility3` | Volatility 3 (`vol`, `volshell`) |
 
 2026.4 ile kurulmuş sisteme eklemek için:
@@ -32,6 +33,26 @@ curl -fLO https://nickzsche.github.io/temren-linux/temren-archive-keyring.deb
 sudo dpkg -i temren-archive-keyring.deb
 sudo apt update && sudo apt install temren-desktop temren-volatility3
 ```
+
+2026.4 imajındaki eski Volatility kopyası bundan sonra gereksizdir: `sudo rm -rf /opt/pipx /usr/local/bin/vol /usr/local/bin/volshell`
+
+### Temren'in kendi araçları
+Menüde ve dock'ta **Temren Merkez**: araçları Türkçe arar, kategoriye göre listeler, açar.
+
+| Komut | İş |
+|---|---|
+| `temren ara kablosuz` | kurulu araçlarda arar (`--depo` ile depoda da) |
+| `temren proje yeni AD --hedef 10.0.0.0/24 --haric 10.0.0.5 --izin "…"` | test projesi açar |
+| `temren tara` | yalnızca kapsamdaki hedefleri nmap ile tarar; kapsam dışını reddeder |
+| `temren sonuc --fark` | iki tarama arasındaki değişiklik |
+| `temren bulgu ekle "…" --onem yuksek --kanit ekran.png` | bulgu ve SHA256'lı kanıt |
+| `temren rapor` | tek dosyalık HTML rapor |
+| `temren kayit` | terminal oturumunu projeye kaydeder |
+| `temren denetle` | bu bilgisayarın güvenlik ayarlarına bakar |
+| `temren guncelle` | ne kaldırılacağını gösterip günceller |
+| `temren kutu olustur`, `temren kutu kur PAKET` | AUR için Arch kutusu |
+
+Kapsam denetimi yalnızca `temren tara` için geçerlidir; nmap'i ya da başka bir aracı doğrudan çalıştırırsan devreye girmez.
 
 ### Paket ekleme ya da güncelleme
 `packages/AD/` klasörü açıp pull request gönder:

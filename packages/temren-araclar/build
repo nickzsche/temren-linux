@@ -1,0 +1,4 @@
+#!/bin/bash
+# Dosyalar files/ altinda; burada yalnizca testler calisir
+set -euo pipefail
+PYTHONDONTWRITEBYTECODE=1 python3 "$REPO/packages/temren-araclar/test.py"

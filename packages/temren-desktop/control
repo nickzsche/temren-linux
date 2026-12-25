@@ -1,8 +1,8 @@
 Package: temren-desktop
-Version: 2026.4.1
+Version: 2026.4.1-1
 Architecture: all
 Section: metapackages
-Depends: temren-archive-keyring, temren-artwork, temren-settings
+Depends: temren-archive-keyring, temren-artwork, temren-settings, temren-araclar
 Recommends: temren-volatility3
 Description: Temren Linux masaüstü (üst paket)
  Temren'in görsellerini, ayarlarını ve depo anahtarını birlikte kurar.

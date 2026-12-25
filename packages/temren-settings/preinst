@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+# 2026.4 imajinda panel duzeni pakete ait degildi. Dokunulmamissa kaldirilir; degistirilmisse dpkg sorar.
+if [ "$1" = install ]; then
+  f=/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+  if echo "4a04a9cbc9a0bd10937f31c6438dbdaf  $f" | md5sum -c --status 2>/dev/null; then rm -f "$f"; fi
+fi

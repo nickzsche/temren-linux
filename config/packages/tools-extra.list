@@ -11,3 +11,11 @@ wireguard
 gnuradio
 gqrx-sdr
 pipx
+# temren kutu (Arch/AUR)
+distrobox
+podman
+uidmap
+passt
+fuse-overlayfs
+crun
+git

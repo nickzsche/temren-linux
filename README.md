@@ -4,7 +4,7 @@ Debian ailesinden, Kali rolling deposunu kullanan, XFCE masaüstlü siber güven
 En az 55 GB disk ve 2 GB RAM ister (4 GB+ önerilir). Canlı çalışır, Calamares ile diske kurulur. BIOS ve UEFI destekler.
 
 ## ISO
-`E:\temren-linux\temren-linux-2026.4.2-full-amd64.iso`, yanında SHA256 dosyası.
+`D:\temren-linux\temren-linux-2026.4.2-full-amd64.iso`, yanında SHA256 dosyası.
 
 - **USB'ye yazma:** Rufus'ta **DD Image** modu, balenaEtcher ya da Ventoy. Rufus'un FAT32'li ISO modu kullanılmaz: sıkıştırılmış sistem dosyası 4 GB'tan büyük.
 - **Canlı oturum:** kullanıcı `temren`, parola `temren`.

@@ -52,7 +52,25 @@ Menüde ve dock'ta **Temren Merkez**: araçları Türkçe arar, kategoriye göre
 | `temren guncelle` | ne kaldırılacağını gösterip günceller |
 | `temren kutu olustur`, `temren kutu kur PAKET` | AUR için Arch kutusu |
 
-Kapsam denetimi yalnızca `temren tara` için geçerlidir; nmap'i ya da başka bir aracı doğrudan çalıştırırsan devreye girmez.
+Kapsam denetimi yalnızca `temren tara` ve `temren web` için geçerlidir; nmap'i ya da başka bir aracı doğrudan çalıştırırsan devreye girmez.
+
+### OWASP Top 10 (2025): `temren web`
+| Komut | İş |
+|---|---|
+| `temren web tara https://site` | siteyi gezer, edilgen denetim yapar |
+| `… --aktif` | adres parametrelerinde SQL, komut, şablon, XSS, dosya yolu, başlık enjeksiyonu ve açık yönlendirme dener |
+| `… --aktif --form` | POST formlarını da dener; **sitede kayıt oluşturabilir** |
+| `… --aktif --zaman` | süre tabanlı kör denemeler |
+| `… --aktif --geri-cagri IP:PORT` | SSRF |
+| `… --baslik @oturum.txt --kaydet` | oturumla tarar, bulguları projeye ekler |
+| `temren web erisim https://site --a @a.txt --b @b.txt --isaret a@site.com` | bir hesabın verisi diğerine görünüyor mu |
+| `temren web bagimlilik KLASÖR` | kilit dosyalarındaki bilinen açıklar (ad ve sürümler osv.dev'e gönderilir) |
+| `temren web jwt JETON` | JWT inceler, çevrimdışı |
+| `temren web liste` | elle yapılacak denetimler ve kapsam |
+
+- Güvensiz tasarım (A06) ve günlükleme (A09) otomatik denetlenemez, yalnızca elle denetim listesinde yer alır.
+- Tarayıcıda çalışan (JavaScript ile kurulan) sayfaların bütün adresleri bulunamaz; API adreslerini `--liste` ile ver.
+- Bulgu çıkmaması sitenin güvenli olduğunu göstermez.
 
 ### Paket ekleme ya da güncelleme
 `packages/AD/` klasörü açıp pull request gönder:

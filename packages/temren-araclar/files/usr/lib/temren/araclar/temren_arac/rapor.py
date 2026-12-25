@@ -3,6 +3,8 @@ import base64, datetime as dt, html, mimetypes
 from .ortak import cikti, soluk
 from .proje import ONEM, ONEM_AD, etkin, sirali
 from .tarama import birlesik
+from .web.komut import kapsam
+from .web.kurallar import DURUM, ELLE, OWASP
 
 RENK = {"kritik": "#8e1b1b", "yuksek": "#c2410c", "orta": "#a16207", "dusuk": "#1d6f5c", "bilgi": "#475569"}
 RESIM = {"image/png", "image/jpeg", "image/gif", "image/webp"}
@@ -24,6 +26,7 @@ def uret(p):
     else: y.append("<p>Kayıtlı bulgu yok.</p>")
     for x in bl:
         y.append(f'<div class="b" id="b{x["no"]}"><h3>#{x["no"]} {h(x["baslik"])} {et(x["onem"])}</h3>')
+        if x.get("owasp"): y.append(f'<p>OWASP {h(x["owasp"])}:2025 {h(OWASP.get(x["owasp"], ""))}</p>')
         for ad, k in (("Sunucu", "host"), ("Açıklama", "aciklama"), ("Çözüm önerisi", "cozum")):
             if x.get(k): y.append(f'<p><strong>{ad}</strong></p><div class="m">{h(x[k])}</div>')
         for k in x["kanit"]:
@@ -32,6 +35,10 @@ def uret(p):
             if t in RESIM and f.stat().st_size < 8 << 20: y.append(f'<p><img alt="{h(k["dosya"])}" src="data:{t};base64,{base64.b64encode(f.read_bytes()).decode()}"></p>')
             y.append(f'<p>Kanıt: {h(k["dosya"])}<br><code>SHA256 {h(k["sha256"])}</code></p>')
         y.append("</div>")
+    k, d = kapsam(p), b.get("owasp", {})
+    if d or any(x["oto"] or x["bulgu"] for x in k.values()):
+        y.append("<h2>OWASP Top 10:2025</h2><table><tr><th>Başlık</th><th>Otomatik denetim</th><th>Elle denetim</th><th>Bulgu</th></tr>" + "".join(f'<tr><td>{o} {OWASP[o]}</td><td>{"yapıldı" if x["oto"] else "yapılmadı"}</td><td>{x["elle"][0]}/{x["elle"][1]}</td><td>{x["bulgu"]}</td></tr>' for o, x in k.items()) + "</table><p>Bulgu olmaması açık olmadığı anlamına gelmez; yalnızca belirtilen denetimler yapılmıştır.</p>")
+        if d: y.append("<table><tr><th>Madde</th><th>Soru</th><th>Sonuç</th><th>Not</th></tr>" + "".join(f'<tr><td>{h(m)}</td><td>{h(ELLE.get(m, ""))}</td><td>{h(DURUM.get(e["durum"], e["durum"]))}</td><td>{h(e.get("not", ""))}</td></tr>' for m, e in sorted(d.items())) + "</table>")
     satir = [f'<tr><td>{h(a)}</td><td>{h(d["ad"] or "-")}</td><td>{n}/{h(pr)}</td><td>{h(v or "-")}</td></tr>' for a, d in s.items() for (pr, n), v in sorted(d["port"].items(), key=lambda t: t[0][::-1])]
     if satir: y.append("<h2>Açık portlar</h2><p>Projedeki taramaların birleşimi.</p><table><tr><th>Adres</th><th>Ad</th><th>Port</th><th>Servis</th></tr>" + "".join(satir) + "</table>")
     if bozuk: y.append(f'<p>Okunamayan taramalar: {h(", ".join(bozuk))}</p>')

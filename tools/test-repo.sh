@@ -7,7 +7,7 @@ curl -fsSLo /tmp/k.deb "$1/temren-archive-keyring.deb"; dpkg -i /tmp/k.deb
 [ -z "${LOCAL:-}" ] || sed -i "s#^URIs:.*#URIs: $1#" /etc/apt/sources.list.d/temren.sources
 apt-get update 2>&1 | tee /tmp/u; ! grep -qE '^(W|E|Err)' /tmp/u
 apt-get install -y -qq --no-install-recommends temren-desktop temren-volatility3 >/dev/null
-temren ara nmap | grep -q nmap; temren denetle >/dev/null; python3 -c "import sys; sys.path.insert(0, \"/usr/lib/temren/araclar\"); import temren_arac.merkez"
+temren ara nmap | grep -q nmap; temren web jwt eyJhbGciOiJub25lIn0.eyJhIjoxfQ. | grep -q İmzasız; temren denetle >/dev/null; python3 -c "import sys; sys.path.insert(0, \"/usr/lib/temren/araclar\"); import temren_arac.merkez"
 . /etc/os-release; [ "$ID" = temren ]; vol -h >/dev/null; volshell -h >/dev/null
 [ -s /usr/share/themes/Temren-Dark/gtk-3.0/gtk.css ]; [ -s /usr/share/grub/themes/temren/inter20.pf2 ]; [ -e /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml ]
 dpkg --verify temren-artwork temren-settings temren-volatility3 temren-archive-keyring

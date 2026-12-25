@@ -22,7 +22,9 @@ curl -fsSL https://nickzsche.github.io/temren-linux/temren-archive-keyring.deb -
 dpkg-deb --fsys-tarfile "$R/tmp/k.deb" | tar xO ./usr/share/keyrings/temren-archive-keyring.gpg | cmp - "$P/packages/temren-archive-keyring/files/usr/share/keyrings/temren-archive-keyring.gpg"
 chroot "$R" dpkg -i --force-confnew /tmp/k.deb; rm "$R/tmp/k.deb"
 mount_all "$R"; chroot "$R" apt-get -q -o APT::Sandbox::User=root update
-DEBIAN_FRONTEND=noninteractive in_apt "$R" temren-desktop $([ "$V" = core ] || echo temren-volatility3); umount_all "$R"
+DEBIAN_FRONTEND=noninteractive in_apt "$R" temren-desktop temren-archive-keyring temren-artwork temren-settings temren-araclar $([ "$V" = core ] || echo temren-volatility3)
+eski=$(chroot "$R" apt-get -s -o APT::Sandbox::User=root --with-new-pkgs install $(chroot "$R" dpkg-query -Wf '${Package} ' 'temren-*') | grep '^Inst' || true); umount_all "$R"
+[ -z "$eski" ] || { echo "HATA: guncel olmayan Temren paketi: $eski"; exit 1; }
 chmod 755 "$R"/usr/lib/temren/{post-install,live-session} "$R/usr/bin/temren-kur" "$R/usr/lib/live/config/9990-temren"
 # --- gorseller ---
 br=$R/etc/calamares/branding/temren

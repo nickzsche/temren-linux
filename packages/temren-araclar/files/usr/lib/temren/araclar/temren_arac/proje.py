@@ -94,7 +94,7 @@ def yeni(ad, hedefler, haric=(), izin="", bitis=None, musteri=""):
     p.b = {"surum": 1, "ad": ad, "musteri": musteri, "izin": izin, "baslangic": dt.date.today().isoformat(), "bitis": bitis, "hedefler": list(hedefler), "haric": list(haric), "bulgular": []}
     p.yaz(); _sec(y); return p
 
-def bulgu_ekle(p, baslik, onem, host="", aciklama="", cozum="", kanit=()):
+def bulgu_ekle(p, baslik, onem, host="", aciklama="", cozum="", kanit=(), owasp="", anahtar=""):
     if onem not in ONEM: raise Hata(f"Önem şunlardan biri olmalı: {', '.join(ONEM)}")
     kaynak = [Path(k) for k in kanit]
     for k in kaynak:
@@ -104,7 +104,7 @@ def bulgu_ekle(p, baslik, onem, host="", aciklama="", cozum="", kanit=()):
         ad = f"{no:03d}-{re.sub(r'[^\w.-]', '_', k.name)}"; h = p.yol / "kanit" / ad; i = 1
         while h.exists(): h = p.yol / "kanit" / f"{no:03d}-{i}-{re.sub(r'[^\w.-]', '_', k.name)}"; i += 1
         shutil.copyfile(k, h); dosya.append({"dosya": h.name, "sha256": hashlib.sha256(h.read_bytes()).hexdigest()})
-    b = {"no": no, "baslik": baslik, "onem": onem, "host": host, "aciklama": aciklama, "cozum": cozum, "kanit": dosya, "tarih": dt.datetime.now().isoformat(timespec="seconds")}
+    b = {"no": no, "baslik": baslik, "onem": onem, "host": host, "aciklama": aciklama, "cozum": cozum, "kanit": dosya, "owasp": owasp, "anahtar": anahtar, "tarih": dt.datetime.now().isoformat(timespec="seconds")}
     p.b["bulgular"].append(b); p.yaz(); return b
 
 def sirali(p): return sorted(p.b["bulgular"], key=lambda b: (ONEM.index(b["onem"]), b["no"]))
@@ -146,10 +146,10 @@ def komut_proje(a):
 def komut_bulgu(a):
     p = etkin()
     if a.is_ == "ekle":
-        b = bulgu_ekle(p, a.baslik, a.onem, a.host, a.aciklama, a.cozum, a.kanit); print(f"Bulgu #{b['no']} eklendi ({ONEM_AD[b['onem']]}).")
+        b = bulgu_ekle(p, a.baslik, a.onem, a.host, a.aciklama, a.cozum, a.kanit, a.owasp); print(f"Bulgu #{b['no']} eklendi ({ONEM_AD[b['onem']]}).")
         for k in b["kanit"]: print(soluk(f"  {k['dosya']}  sha256 {k['sha256']}"))
     elif a.is_ == "liste":
-        tablo(["NO", "ÖNEM", "SUNUCU", "KANIT", "BAŞLIK"], [[b["no"], ONEM_AD[b["onem"]], b["host"] or "-", len(b["kanit"]), b["baslik"]] for b in sirali(p)]) if p.b["bulgular"] else print("Henüz bulgu yok.")
+        tablo(["NO", "ÖNEM", "OWASP", "SUNUCU", "KANIT", "BAŞLIK"], [[b["no"], ONEM_AD[b["onem"]], b.get("owasp") or "-", b["host"] or "-", len(b["kanit"]), b["baslik"]] for b in sirali(p)]) if p.b["bulgular"] else print("Henüz bulgu yok.")
     elif a.is_ == "sil":
         b = next((b for b in p.b["bulgular"] if b["no"] == a.no), None)
         if not b: raise Hata(f"#{a.no} numaralı bulgu yok.")

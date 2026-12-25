@@ -2,6 +2,7 @@
 import argparse, sys
 from . import arama, proje, rapor, sistem, tarama
 from .ortak import Hata, renk
+from .web import komut as web, kurallar
 
 _TR = {"usage: ": "kullanım: ", "positional arguments": "komutlar ve değerler", "options": "seçenekler", "show this help message and exit": "bu yardımı gösterir",
        "the following arguments are required: %s": "eksik: %s", "unrecognized arguments: %s": "bilinmeyen: %s", "expected one argument": "bir değer gerekli", "%(prog)s: error: %(message)s\n": "%(prog)s: hata: %(message)s\n",
@@ -29,8 +30,9 @@ def ayristirici():
     x = ekle(k, "tara", "kapsamdaki hedefleri nmap ile tarar", tarama.komut_tara); x.add_argument("hedef", nargs="*", help="boşsa projenin bütün hedefleri")
     x.add_argument("-p", "--profil", choices=list(tarama.PROFIL), default="normal"); x.add_argument("--goster", action="store_true", help="komutu yazar, çalıştırmaz")
     ekle(k, "sonuc", "bulunan açık portlar", tarama.komut_sonuc).add_argument("--fark", action="store_true", help="son iki taramayı karşılaştırır")
+    web.ekle(k, ekle)
     p = ekle(k, "bulgu", "bulgu ve kanıt kaydı"); p.set_defaults(islev=proje.komut_bulgu); s = p.add_subparsers(dest="is_", metavar="İŞ", required=True)
-    x = ekle(s, "ekle", "bulgu ekler"); x.add_argument("baslik"); x.add_argument("--onem", choices=proje.ONEM, required=True); x.add_argument("--host", default=""); x.add_argument("--aciklama", default=""); x.add_argument("--cozum", default="")
+    x = ekle(s, "ekle", "bulgu ekler"); x.add_argument("baslik"); x.add_argument("--onem", choices=proje.ONEM, required=True); x.add_argument("--host", default=""); x.add_argument("--aciklama", default=""); x.add_argument("--cozum", default=""); x.add_argument("--owasp", default="", choices=list(kurallar.OWASP), metavar="A01…A10")
     x.add_argument("--kanit", action="append", default=[], metavar="DOSYA", help="projeye kopyalanır, SHA256'sı kaydedilir")
     ekle(s, "liste", "bulguları listeler"); x = ekle(s, "sil", "bulgu siler"); x.add_argument("no", type=int); x.add_argument("--evet", action="store_true")
     ekle(k, "rapor", "projeden HTML rapor üretir", rapor.komut_rapor).add_argument("--ac", action="store_true", help="tarayıcıda açar")

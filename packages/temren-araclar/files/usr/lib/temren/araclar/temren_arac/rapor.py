@@ -9,7 +9,7 @@ from .web.kurallar import DURUM, ELLE, OWASP
 RENK = {"kritik": "#8e1b1b", "yuksek": "#c2410c", "orta": "#a16207", "dusuk": "#1d6f5c", "bilgi": "#475569"}
 RESIM = {"image/png", "image/jpeg", "image/gif", "image/webp"}
 CSS = """body{font:15px/1.55 Inter,system-ui,sans-serif;color:#1c232b;max-width:860px;margin:40px auto;padding:0 20px}h1{margin-bottom:0}h2{margin-top:36px;border-bottom:2px solid #b8481a;padding-bottom:4px}
-table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #d5dae0;padding:6px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#f1f3f5}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #d5dae0;padding:6px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#f1f3f5;overflow-wrap:normal}
 .o{color:#fff;padding:2px 9px;border-radius:3px;font-size:13px;white-space:nowrap}.b{break-inside:avoid;margin:26px 0}.m{white-space:pre-wrap;overflow-wrap:anywhere}img{max-width:100%;border:1px solid #d5dae0}code{font-size:12px;overflow-wrap:anywhere}@media print{body{margin:0;max-width:none}.o{print-color-adjust:exact}}"""
 
 def uret(p):

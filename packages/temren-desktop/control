@@ -1,5 +1,5 @@
 Package: temren-desktop
-Version: 2026.4.2
+Version: 2026.4.3
 Architecture: all
 Section: metapackages
 Depends: temren-archive-keyring, temren-artwork, temren-settings, temren-araclar

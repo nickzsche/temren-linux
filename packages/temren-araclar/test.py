@@ -86,6 +86,8 @@ class Arama(Taban):
 class Sistem(Taban):
     def test_port(s):
         s.assertEqual(sistem.acik_portlar("tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:*\ntcp LISTEN 0 1 127.0.0.1:631 0.0.0.0:*\ntcp LISTEN 0 1 [::1]:5432 [::]:*\nudp UNCONN 0 0 0.0.0.0%eth0:68 0.0.0.0:*\ntcp LISTEN 0 1 [::]:22 [::]:*\ntcp LISTEN 0 1 *:8080 *:*"), ["22/tcp", "8080/tcp"])
+    def test_tamamla(s):
+        s.assertEqual(sistem.boyut("Need to get 1,945 MB/1,945 MB of archives.\nAfter this operation, 10.7 GB of additional disk space will be used."), (1945.0, 10700.0)); (s.t/"l").write_text("# x\nbash\nyok-boyle-paket\n"); s.assertEqual(sistem.eksik_araclar(s.t/"l"), ["yok-boyle-paket"]); s.assertEqual(sistem.eksik_araclar("/yok"), [])
     def test_plan(s): s.assertEqual(sistem.plan("Inst a [1] (2 K)\nConf a\nRemv b [1]\nInst c (1 K)"), (["a", "c"], ["b"]))
     def test_yardim(s):
         for k in ([], ["ara"], ["proje", "yeni"], ["tara"], ["bulgu", "ekle"], ["kutu", "kur"], ["guncelle"]):

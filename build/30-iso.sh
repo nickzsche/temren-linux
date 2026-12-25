@@ -1,16 +1,16 @@
 #!/bin/bash
-# ISO uretir. Kullanim: 30-iso.sh core|full
+# ISO uretir. Kullanim: 30-iso.sh core|hafif|full
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-V=$1; case "$V" in core|full) ;; *) echo "core|full"; exit 2;; esac
+V=$1; case "$V" in core|hafif|full) ;; *) echo "core|hafif|full"; exit 2;; esac
 R=$W/root-$V; I=$W/iso-$V; OUT=$W/out; mkdir -p $OUT; umount_all "$R"
 # REUSE=1: var olan filesystem.squashfs korunur, yalnizca ISO yeniden paketlenir
 [ "${REUSE:-}" = 1 ] || rm -rf "${I:?}"; mkdir -p "$I/live" "$I/boot/grub/themes"
 k=$(ls "$R"/boot/vmlinuz-* | sort -V | tail -1); cp "$k" "$I/live/vmlinuz"; cp "${k/vmlinuz/initrd.img}" "$I/live/initrd.img"
-[ "$V" = core ] && L=3 || L=15
+[ "$V" = core ] && Z=(-comp zstd -Xcompression-level 3) || Z=(-comp xz -Xdict-size 100%); [ -z "${SIKISTIR:-}" ] || Z=($SIKISTIR)
 # Windows'u bellek sikintisina sokmamak icin: sinirli bellek + onbellegi duzenli bosalt
 ( while sleep 15; do echo 1 > /proc/sys/vm/drop_caches; done ) & DC=$!; trap 'kill $DC 2>/dev/null' EXIT
-[ "${REUSE:-}" = 1 ] && unsquashfs -s "$I/live/filesystem.squashfs" || mksquashfs "$R" "$I/live/filesystem.squashfs" -noappend -comp zstd -Xcompression-level $L -b 1M -mem 2G -processors 12 -no-progress -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*' 'var/cache/apt/archives/*'
+[ "${REUSE:-}" = 1 ] && unsquashfs -s "$I/live/filesystem.squashfs" || mksquashfs "$R" "$I/live/filesystem.squashfs" -noappend "${Z[@]}" -b 1M -mem 2G -processors 12 -no-progress -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*' 'var/cache/apt/archives/*' 'boot/initrd*' '... __pycache__'
 chroot "$R" dpkg-query -W > "$I/live/filesystem.packages"
 cp -r "$R/usr/share/grub/themes/temren" "$I/boot/grub/themes/"
 C="boot=live components username=temren hostname=temren"

@@ -5,6 +5,8 @@ gi.require_version("Gtk", "3.0"); gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 from .arama import ara, araclar, kategori_adi
 from .ortak import Hata, sade
+from .sistem import eksik_araclar
+from .web.tarayici import bul
 from . import proje
 
 CSS = b".sol row{padding:7px 12px} .sol row:selected{background:#b8481a;color:#fff} .arac{padding:9px 14px} .soluk{opacity:.65}"\
@@ -19,7 +21,7 @@ def terminalde(komut):
 
 class Pencere(Gtk.ApplicationWindow):
     def __init__(s, app):
-        super().__init__(application=app, title="Temren Merkez", default_width=1080, default_height=640, icon_name="temren-merkez")
+        super().__init__(application=app, title="Temren Merkez", default_width=1160, default_height=640, icon_name="temren-merkez")
         s.hepsi = araclar(); s.kat = None
         b = Gtk.HeaderBar(show_close_button=True, title="Temren Merkez"); s.set_titlebar(b)
         for ad, k in (("Güncelle", "temren guncelle"), ("Sistemi denetle", "temren denetle")):
@@ -27,6 +29,8 @@ class Pencere(Gtk.ApplicationWindow):
         d = Gtk.Button(label="Arch kutusu"); d.set_tooltip_text("AUR paketleri için Arch ortamı; yoksa kurar"); b.pack_start(d)
         d.connect("clicked", lambda _: s.dene(lambda: terminalde("temren kutu olustur && temren kutu gir")))
         d = Gtk.Button(label="Web testi"); d.set_tooltip_text("OWASP Top 10 denetimi"); b.pack_start(d); d.connect("clicked", lambda _: s.web())
+        if len(eksik_araclar()) > 25:
+            d = Gtk.Button(label="Bütün araçları kur"); d.get_style_context().add_class("suggested-action"); d.set_tooltip_text("Hafif sürümü tam sürüme çevirir"); b.pack_end(d); d.connect("clicked", lambda _: s.dene(lambda: terminalde("temren tamamla")))
         s.giris = Gtk.SearchEntry(placeholder_text="Araç ara: kablosuz, parola, nmap…", width_chars=32); b.pack_end(s.giris)
         s.giris.connect("search-changed", lambda _: s.doldur()); s.giris.connect("activate", lambda _: s.ilk())
         s.sol = Gtk.ListBox(); s.sol.get_style_context().add_class("sol"); say = {}
@@ -63,7 +67,7 @@ class Pencere(Gtk.ApplicationWindow):
         d = Gtk.Dialog(title="Web testi", transient_for=s, modal=True, default_width=460); d.add_buttons("Vazgeç", Gtk.ResponseType.CANCEL, "Başlat", Gtk.ResponseType.OK); d.set_default_response(Gtk.ResponseType.OK)
         k = d.get_content_area(); k.set_spacing(8); k.set_border_width(14); a = Gtk.Entry(placeholder_text="https://site.ornek.com", activates_default=True); k.add(Gtk.Label(label="Adres", xalign=0)); k.add(a)
         sec = {}
-        for ad, m, ac in (("--aktif", "Enjeksiyon dene (zararsız işaretlerle)", True), ("--tarayici", "Tarayıcıyla gez (JavaScript siteleri)", True), ("--form", "Formları da gönder (sitede kayıt oluşturabilir)", False), ("--kaydet", "Bulguları projeye ekle", True)): sec[ad] = Gtk.CheckButton(label=m, active=ac); k.add(sec[ad])
+        for ad, m, ac in (("--aktif", "Enjeksiyon dene (zararsız işaretlerle)", True), ("--tarayici", "Tarayıcıyla gez (JavaScript siteleri)" + ("" if bul() else "; önce: sudo apt install chromium"), bool(bul())), ("--form", "Formları da gönder (sitede kayıt oluşturabilir)", False), ("--kaydet", "Bulguları projeye ekle", True)): sec[ad] = Gtk.CheckButton(label=m, active=ac); k.add(sec[ad])
         izin = Gtk.CheckButton(label="Bu site benim ya da test için yazılı iznim var"); k.add(izin)
         k.add(Gtk.Label(label=f"Proje: {p.b['ad']}. Adres kapsamda değilse eklenir." if p else "Seçili proje yok; adres için yeni proje açılır.", xalign=0, wrap=True)); u = Gtk.Label(xalign=0, wrap=True); k.add(u); d.show_all()
         while d.run() == Gtk.ResponseType.OK:

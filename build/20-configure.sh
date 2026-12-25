@@ -1,13 +1,13 @@
 #!/bin/bash
-# Kimlik, tema ve ayarlari uygular. Kullanim: 20-configure.sh core|full  (tekrar calistirilabilir)
+# Kimlik, tema ve ayarlari uygular. Kullanim: 20-configure.sh core|hafif|full  (tekrar calistirilabilir)
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-V=$1; case "$V" in core|full) ;; *) echo "core|full"; exit 2;; esac
+V=$1; case "$V" in core|hafif|full) ;; *) echo "core|hafif|full"; exit 2;; esac
 R=$W/root-$V; ART=$P/branding/art
 DEBS=$W/debs-extra-$V; umount_all "$R"
 python3 -c 'import PIL' 2>/dev/null || apt-get install -y -qq python3-pil >/dev/null
 # --- desktop.list'e sonradan eklenen paketler ---
-want(){ list "$P/config/packages/desktop.list"; [ "$V" = core ] || list "$P/config/packages/tools-extra.list"; }
+want(){ list "$P/config/packages/desktop.list"; case "$V" in full) list "$P/config/packages/tools-extra.list";; hafif) list "$P/config/packages/hafif.list";; esac; }
 miss=$(comm -23 <(want | sort -u) <(chroot "$R" dpkg-query -Wf '${Package} ${db:Status-Status}\n' | awk '$2=="installed"{print $1}' | sort -u))
 if [ -n "$miss" ]; then echo "eksik paketler: $(echo $miss)"
   printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
@@ -22,10 +22,17 @@ curl -fsSL https://nickzsche.github.io/temren-linux/temren-archive-keyring.deb -
 dpkg-deb --fsys-tarfile "$R/tmp/k.deb" | tar xO ./usr/share/keyrings/temren-archive-keyring.gpg | cmp - "$P/packages/temren-archive-keyring/files/usr/share/keyrings/temren-archive-keyring.gpg"
 chroot "$R" dpkg -i --force-confnew /tmp/k.deb; rm "$R/tmp/k.deb"
 mount_all "$R"; chroot "$R" apt-get -q -o APT::Sandbox::User=root update
-DEBIAN_FRONTEND=noninteractive in_apt "$R" temren-desktop temren-archive-keyring temren-artwork temren-settings temren-araclar temren-temalar $([ "$V" = core ] || echo temren-volatility3 temren-ek-araclar numix-icon-theme-circle moka-icon-theme starship)
+DEBIAN_FRONTEND=noninteractive in_apt "$R" temren-desktop temren-archive-keyring temren-artwork temren-settings temren-araclar temren-temalar $(case "$V" in full) echo temren-volatility3 temren-ek-araclar numix-icon-theme-circle moka-icon-theme starship;; hafif) echo temren-volatility3 temren-gau temren-x8;; esac)
 eski=$(chroot "$R" apt list --upgradable 2>/dev/null | grep '^temren-' || true); umount_all "$R"
 [ -z "$eski" ] || { echo "HATA: guncel olmayan Temren paketi: $eski"; exit 1; }
 chmod 755 "$R"/usr/lib/temren/{post-install,live-session} "$R/usr/bin/temren-kur" "$R/usr/lib/live/config/9990-temren"
+# --- derleme artiklari: dpkg ayari (temren-artik) yeni surumlerde de disarida tutar ---
+if [ -d "$R/usr/lib/code-oss" ]; then find "$R/usr/lib/code-oss/resources/app" -name '*.map' -type f -delete; rm -rf "${R:?}/usr/lib/code-oss/resources/app/node_modules/electron/dist"; fi
+# --- dock: bu surumde olmayan uygulamanin kisayolu cikarilir ---
+pan=$R/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml
+grep -oP 'plugin-\K\d+(?=" type="string" value="launcher"><property name="items" type="array"><value type="string" value="[^"]+)' "$pan" | while read -r n; do
+  d=$(grep -oP "plugin-$n\" type=\"string\" value=\"launcher\"><property name=\"items\" type=\"array\"><value type=\"string\" value=\"\K[^\"]+" "$pan"); [ -e "$R/usr/share/applications/$d" ] || { sed -i "s#<value type=\"int\" value=\"$n\"/>##; /name=\"plugin-$n\"/d" "$pan"; echo "dock: $d yok, cikarildi"; }; done
+python3 -c 'import sys,xml.dom.minidom as m; m.parse(sys.argv[1])' "$pan"
 # --- gorseller ---
 br=$R/etc/calamares/branding/temren
 for i in 1 2 3 4; do convert "$ART/slide-$i.png" -resize 1280x720 "$br/slide-$i.png" & done
@@ -62,7 +69,9 @@ gtk-update-icon-cache -qtf /usr/share/icons/hicolor || true
 gtk-update-icon-cache -qtf /usr/share/icons/Temren || true
 update-desktop-database -q || true
 rm -f /etc/dpkg/dpkg.cfg.d/temren-build
-update-initramfs -u -k all
+printf 'COMPRESS=zstd\nCOMPRESSLEVEL=19\n' > /etc/initramfs-tools/conf.d/imaj; update-initramfs -u -k all; rm /etc/initramfs-tools/conf.d/imaj
+# Python onbellegi imaja konmaz; kurulumda ayni klasorlerde yeniden uretilir
+find /usr /opt -xdev -type d -name __pycache__ -not -empty -printf '%h\n' | sort -u > /usr/share/temren/pyc.list; wc -l /usr/share/temren/pyc.list
 IN
 mount_all "$R"; cp $W/in-$V.sh "$R/tmp/in.sh"; chroot "$R" bash /tmp/in.sh; rm "$R/tmp/in.sh"; umount_all "$R"
 # --- imaj temizligi: benzersiz anahtar/kimlik birakma ---

@@ -39,6 +39,7 @@ def ayristirici():
     ekle(k, "kayit", "terminal oturumunu projeye kaydeder", tarama.komut_kayit)
     ekle(k, "denetle", "bu bilgisayarın güvenlik ayarlarına bakar, bir şey değiştirmez", sistem.komut_denetle).add_argument("--kati", action="store_true", help="uyarı varsa çıkış kodu 1 olur")
     x = ekle(k, "guncelle", "ne değişeceğini gösterip sistemi günceller", sistem.komut_guncelle); x.add_argument("--goster", action="store_true", help="yalnızca planı gösterir"); x.add_argument("--evet", action="store_true"); x.add_argument("--kaldirmaya-izin", action="store_true")
+    x = ekle(k, "tamamla", "hafif sürümü tam sürüme çevirir: bütün araçları kurar", sistem.komut_tamamla); x.add_argument("--goster", action="store_true", help="yalnızca boyutu gösterir"); x.add_argument("--evet", action="store_true")
     p = ekle(k, "tema", "masaüstü teması, duvar kâğıdı ve ikonlar", tema.komut_tema); s = p.add_subparsers(dest="is_", metavar="İŞ")
     ekle(s, "liste", "temaları listeler"); x = ekle(s, "sec", "temayı uygular"); x.add_argument("ad"); x.add_argument("--duvarsiz", action="store_true", help="duvar kâğıdına dokunmaz")
     ekle(s, "duvar", "duvar kâğıtlarını listeler ya da değiştirir").add_argument("secim", nargs="?", metavar="NO|DOSYA"); ekle(s, "ikon", "ikon temalarını listeler ya da değiştirir").add_argument("ad", nargs="?")

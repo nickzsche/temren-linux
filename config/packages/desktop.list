@@ -124,3 +124,4 @@ pciutils
 login
 qt6-gtk-platformtheme
 util-linux-extra
+zstd

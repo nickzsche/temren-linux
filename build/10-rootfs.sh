@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kok dosya sistemi. Kullanim: 10-rootfs.sh base | tools
+# Kok dosya sistemi. Kullanim: 10-rootfs.sh base | tools | hafif
 #  base : cekirdek + XFCE + Calamares  -> /work/root-base
 #  tools: root-base kopyasi + tum araclar -> /work/root-full
 set -euo pipefail
@@ -29,6 +29,11 @@ D
   mkdir -p "$R/usr/share/temren/debs/pc" "$R/usr/share/temren/debs/efi"
   (cd "$R/usr/share/temren/debs/pc" && chroot "$R" sh -c 'cd /usr/share/temren/debs/pc && apt-get -o APT::Sandbox::User=root download grub-pc')
   chroot "$R" sh -c 'cd /usr/share/temren/debs/efi && apt-get -o APT::Sandbox::User=root download grub-efi-amd64 && apt-cache show grub-efi-amd64 | grep ^Depends'
+  umount_all "$R" ;;
+hafif)
+  R=$W/root-hafif; DEBS=$W/debs; umount_all "$R"; rm -rf --one-file-system "${R:?}"
+  cp -a --one-file-system "$W/root-base" "$R"; mount_all "$R"; chroot "$R" apt-get -q -o APT::Sandbox::User=root update
+  in_apt "$R" $(list "$P/config/packages/hafif.list")
   umount_all "$R" ;;
 tools)
   R=$W/root-full; umount_all "$R"; rm -rf --one-file-system "${R:?}"

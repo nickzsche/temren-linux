@@ -1,0 +1,23 @@
+#!/bin/bash
+# temren tamamla (root): tam surumdeki butun araclari kurar. Yarida kalirsa yeniden calistirilabilir.
+# Yeni gelen ag servisleri acilmaz.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+L=/usr/share/temren/tam-paketler.list; P=/usr/sbin/policy-rc.d; bizim=
+acik(){ systemctl list-unit-files --state=enabled --no-legend | awk '{print $1}' | sort -u; }
+once=$(acik)
+temizle(){ [ -z "$bizim" ] || rm -f "$P"; }
+trap temizle EXIT
+debconf-set-selections <<'D'
+wireshark-common wireshark-common/install-setuid boolean true
+kismet-capture-common kismet-capture-common/install-users string
+kismet-capture-common kismet-capture-common/install-setuid boolean true
+macchanger macchanger/automatically_run boolean false
+sslh sslh/inetd_or_standalone select standalone
+encfs encfs/security-information boolean true
+D
+if [ ! -e "$P" ]; then printf '#!/bin/sh\nexit 101\n' > "$P"; chmod 755 "$P"; bizim=1; fi      # kurulum sirasinda servis baslatilmaz
+var=$(grep -v '^#' "$L" | sort -u | comm -12 - <(apt-cache pkgnames | sort -u))
+apt-get -y --no-install-recommends -o Acquire::Retries=5 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install $var
+yeni=$(comm -13 <(echo "$once") <(acik) | grep -vxFf <(sed -n 's/^enable //p' /usr/lib/systemd/system-preset/00-temren.preset) || true)
+if [ -n "$yeni" ]; then systemctl disable $yeni >/dev/null 2>&1 || true; echo "Kapalı bırakılan servisler:" $yeni; fi

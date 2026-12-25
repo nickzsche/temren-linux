@@ -1,5 +1,5 @@
 """Yerel sistem denetimi, guncelleme ve Arch kutusu."""
-import glob, os, re, shutil, stat, time
+import glob, os, re, shutil, stat, subprocess, time
 from .ortak import Hata, calistir, cikti, kalin, renk, soluk, sor, temiz, var, yetkili
 
 KUTU, IMAJ = "temren-arch", "docker.io/library/archlinux:latest"
@@ -71,9 +71,41 @@ def komut_guncelle(a):
     if a.goster: return 0
     if sil and a.evet and not a.kaldirmaya_izin: raise Hata("Kaldırılacak paket var; --evet ile birlikte --kaldirmaya-izin de gerekir.")
     if not a.evet and not sor("Devam edilsin mi?"): print("Vazgeçildi."); return 0
-    k = calistir(yetkili(["apt-get", "-y", "full-upgrade"]))
+    k = calistir(yetkili(["apt-get", "-y", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold", "full-upgrade"]))
     if k: raise Hata("Güncelleme tamamlanamadı; yukarıdaki apt çıktısına bak.")
     print("Güncellendi." + (" Yeniden başlatman gerekiyor." if yeniden_gerek() else "")); return 0
+
+TAM = "/usr/share/temren/tam-paketler.list"
+
+def eksik_araclar(liste=TAM):
+    """Tam surumde olup bu sistemde olmayan paketler."""
+    try: hepsi = {x.strip() for x in open(liste, encoding="utf-8") if x.strip() and not x.startswith("#")}
+    except OSError: return []
+    c = cikti(["dpkg-query", "-Wf", "${db:Status-Status} ${Package}\\n"])
+    return sorted(hepsi - {x.split()[1] for x in (c or "").splitlines() if x.startswith("installed ")})
+
+def boyut(metin):
+    """apt'nin --assume-no ciktisindan (indirilecek, diskte) MB."""
+    s = []
+    for k in (r"Need to get ([\d.,]+) ([kMG]?B)", r"([\d.,]+) ([kMG]?B) of additional disk space"):
+        m = re.search(k, metin); s.append(float(m[1].replace(",", "")) * {"B": 1e-6, "kB": 1e-3, "MB": 1, "GB": 1000}[m[2]] if m else 0)
+    return tuple(s)
+
+def komut_tamamla(a):
+    e = eksik_araclar()
+    if not e: print("Bütün araçlar zaten kurulu."); return 0
+    if calistir(yetkili(["apt-get", "update"])): raise Hata("Paket listesi indirilemedi.")
+    var_ = set((cikti(["apt-cache", "pkgnames"]) or "").split()); kur = [p for p in e if p in var_]
+    if not kur: raise Hata("Eksik paketler depoda bulunamadı.")
+    s = subprocess.run(["apt-get", "--assume-no", "--no-install-recommends", "install", *kur], capture_output=True, text=True, env={**os.environ, "LC_ALL": "C.UTF-8"}); ind, disk = boyut(s.stdout)
+    if not disk: raise Hata("Kurulum planı çıkarılamadı:\n" + (s.stderr.strip() or s.stdout.strip())[-600:])
+    bos = shutil.disk_usage("/usr").free / 1e6; gerek = disk + (ind if os.stat("/usr").st_dev == os.stat("/var").st_dev else 0) + 2000
+    print(f"{len(kur)} ana paket ve bağımlılıkları kurulacak.\nİndirilecek: {ind/1000:.1f} GB   Diskte: {disk/1000:.1f} GB   Boş yer: {bos/1000:.1f} GB")
+    if bos < gerek: raise Hata(f"Yer yetmiyor, en az {gerek/1000:.0f} GB boş yer gerekli.")
+    if a.goster: return 0
+    if not a.evet and not sor("Başlansın mı?"): print("Vazgeçildi."); return 0
+    if calistir(yetkili(["/usr/lib/temren/tamamla"])): raise Hata("Kurulum tamamlanamadı. İnternet kesildiyse yeniden çalıştır, kaldığı yerden sürer.")
+    k = [p for p in eksik_araclar() if p in var_]; print("Tamam, bütün araçlar kuruldu." if not k else f"Kurulamayan {len(k)} paket: {', '.join(k)}"); return 1 if k else 0
 
 def _kutu_var(): return any(len(s.split("|")) > 1 and s.split("|")[1].strip() == KUTU for s in (cikti(["distrobox", "list", "--no-color"]) or "").splitlines())
 def _icinde(*k): return ["distrobox", "enter", "--name", KUTU, "--", *k]

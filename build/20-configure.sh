@@ -70,8 +70,7 @@ gtk-update-icon-cache -qtf /usr/share/icons/Temren || true
 update-desktop-database -q || true
 rm -f /etc/dpkg/dpkg.cfg.d/temren-build
 printf 'COMPRESS=zstd\nCOMPRESSLEVEL=19\n' > /etc/initramfs-tools/conf.d/imaj; update-initramfs -u -k all; rm /etc/initramfs-tools/conf.d/imaj
-# Python onbellegi imaja konmaz; kurulumda ayni klasorlerde yeniden uretilir
-find /usr /opt -xdev -type d -name __pycache__ -not -empty -printf '%h\n' | sort -u > /usr/share/temren/pyc.list; wc -l /usr/share/temren/pyc.list
+rm -f /usr/share/temren/pyc.list
 IN
 mount_all "$R"; cp $W/in-$V.sh "$R/tmp/in.sh"; chroot "$R" bash /tmp/in.sh; rm "$R/tmp/in.sh"; umount_all "$R"
 # --- imaj temizligi: benzersiz anahtar/kimlik birakma ---

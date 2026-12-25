@@ -6,10 +6,8 @@ if [ -d /sys/firmware/efi ]; then k=efi; else k=pc; fi
 echo "GRUB paketi: $k"
 dpkg -i /usr/share/temren/debs/$k/*.deb
 apt-get -y --no-download purge calamares user-setup 'live-boot*' 'live-config*' || dpkg --purge --force-depends calamares live-config-systemd live-config live-boot-initramfs-tools live-boot user-setup
-# imajda yer tutmasin diye konmayanlar: initrd ve Python onbellegi
+# initrd imaja iki kez konmaz (ISO'nun live/ klasorunde duruyor); burada uretilir
 update-initramfs -c -k all
-if [ -s /usr/share/temren/pyc.list ]; then sed 's#$#/*.py#' /usr/share/temren/pyc.list | while read -r k; do ls $k 2>/dev/null || true; done | python3 -m compileall -q -j 0 -i - >/dev/null 2>&1 || true; fi
-rm -f /usr/share/temren/pyc.list
 rm -rf /etc/calamares /etc/live /usr/lib/live/config/9990-temren /usr/share/temren/debs /etc/sudoers.d/live
 rm -f /usr/share/applications/temren-kur.desktop /usr/bin/temren-kur /etc/xdg/autostart/temren-live.desktop /usr/lib/temren/live-session
 # Her kurulumda benzersiz olmasi gereken anahtarlar

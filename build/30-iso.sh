@@ -11,7 +11,7 @@ k=$(ls "$R"/boot/vmlinuz-* | sort -V | tail -1); cp "$k" "$I/live/vmlinuz"; cp "
 [ "$V" = core ] && Z=(-comp zstd -Xcompression-level 3) || Z=(-comp zstd -Xcompression-level 22); [ -z "${SIKISTIR:-}" ] || Z=($SIKISTIR)
 # Windows'u bellek sikintisina sokmamak icin: sinirli bellek + onbellegi duzenli bosalt
 ( while sleep 15; do echo 1 > /proc/sys/vm/drop_caches; done ) & DC=$!; trap 'kill $DC 2>/dev/null' EXIT
-[ "${REUSE:-}" = 1 ] && unsquashfs -s "$I/live/filesystem.squashfs" || mksquashfs "$R" "$I/live/filesystem.squashfs" -noappend "${Z[@]}" -b 1M -mem 2G -processors 12 -no-progress -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*' 'var/cache/apt/archives/*' 'boot/initrd*' '... __pycache__'
+[ "${REUSE:-}" = 1 ] && unsquashfs -s "$I/live/filesystem.squashfs" || mksquashfs "$R" "$I/live/filesystem.squashfs" -noappend "${Z[@]}" -b 1M -mem 2G -processors 12 -no-progress -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*' 'var/cache/apt/archives/*' 'boot/initrd*'
 chroot "$R" dpkg-query -W > "$I/live/filesystem.packages"
 cp -r "$R/usr/share/grub/themes/temren" "$I/boot/grub/themes/"
 C="boot=live components username=temren hostname=temren"

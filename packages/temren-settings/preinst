@@ -1,5 +1,6 @@
 #!/bin/sh
 set -e
+rm -f /etc/dpkg/dpkg.cfg.d/temren-artik      # 2026.4.3: object.map adli klasore de uydugu icin code-oss kurulumunu bozuyordu
 # 2026.4 imajinda panel duzeni pakete ait degildi. Dokunulmamissa kaldirilir; degistirilmisse dpkg sorar.
 if [ "$1" = install ]; then
   f=/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml

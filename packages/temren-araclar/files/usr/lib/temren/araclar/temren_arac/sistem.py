@@ -71,7 +71,7 @@ def komut_guncelle(a):
     if a.goster: return 0
     if sil and a.evet and not a.kaldirmaya_izin: raise Hata("Kaldırılacak paket var; --evet ile birlikte --kaldirmaya-izin de gerekir.")
     if not a.evet and not sor("Devam edilsin mi?"): print("Vazgeçildi."); return 0
-    k = calistir(yetkili(["apt-get", "-y", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold", "full-upgrade"]))
+    k = calistir(yetkili(["env", "-u", "LC_ALL", "LC_CTYPE=C.UTF-8", "apt-get", "-y", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold", "full-upgrade"]))
     if k: raise Hata("Güncelleme tamamlanamadı; yukarıdaki apt çıktısına bak.")
     print("Güncellendi." + (" Yeniden başlatman gerekiyor." if yeniden_gerek() else "")); return 0
 
@@ -94,6 +94,11 @@ def boyut(metin):
 def komut_tamamla(a):
     e = eksik_araclar()
     if not e: print("Bütün araçlar zaten kurulu."); return 0
+    if cikti(["apt-get", "check"] if os.geteuid() == 0 else ["sudo", "apt-get", "check"]) is None or (cikti(["dpkg", "--audit"]) or "").strip():
+        print("Yarım kalmış bir kurulum var, önce o onarılıyor.")
+        if calistir(yetkili(["/usr/lib/temren/tamamla", "onar"])): raise Hata("Onarılamadı; yukarıdaki apt çıktısına bak.")
+        e = eksik_araclar()
+        if not e: calistir(yetkili(["/usr/lib/temren/tamamla", "onar", "bitir"])); print("Tamam, bütün araçlar kurulu."); return 0
     if calistir(yetkili(["apt-get", "update"])): raise Hata("Paket listesi indirilemedi.")
     var_ = set((cikti(["apt-cache", "pkgnames"]) or "").split()); kur = [p for p in e if p in var_]
     if not kur: raise Hata("Eksik paketler depoda bulunamadı.")

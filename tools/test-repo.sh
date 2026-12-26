@@ -11,6 +11,7 @@ for x in 'gau --version' 'x8 --version' 'capa --version' 'floss --version' 'inte
 temren ara nmap | grep -q nmap; { temren tamamla --goster || true; } 2>&1 | tee /tmp/tt; grep -q 'Diskte:' /tmp/tt; temren web jwt eyJhbGciOiJub25lIn0.eyJhIjoxfQ. | grep -q İmzasız; temren denetle >/dev/null; python3 -c "import sys; sys.path.insert(0, \"/usr/lib/temren/araclar\"); import temren_arac.merkez"
 . /etc/os-release; [ "$ID" = temren ]; vol -h >/dev/null; volshell -h >/dev/null
 [ -s /usr/share/themes/Temren-Dark/gtk-3.0/gtk.css ]; [ -s /usr/share/grub/themes/temren/inter20.pf2 ]; [ -e /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml ]
+if grep -rs path-exclude=/usr/lib /etc/dpkg/dpkg.cfg.d/; then exit 1; fi
 dpkg --verify temren-artwork temren-settings temren-volatility3 temren-archive-keyring
 apt-get install -y -qq --reinstall base-files >/dev/null; grep -q ^ID=temren /usr/lib/os-release   # Kali guncellemesi kimligi bozmamali
 apt-get purge -y -qq temren-desktop temren-settings temren-volatility3 temren-ek-araclar >/dev/null

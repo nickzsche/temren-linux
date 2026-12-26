@@ -26,7 +26,7 @@ DEBIAN_FRONTEND=noninteractive in_apt "$R" temren-desktop temren-archive-keyring
 eski=$(chroot "$R" apt list --upgradable 2>/dev/null | grep '^temren-' || true); umount_all "$R"
 [ -z "$eski" ] || { echo "HATA: guncel olmayan Temren paketi: $eski"; exit 1; }
 chmod 755 "$R"/usr/lib/temren/{post-install,live-session} "$R/usr/bin/temren-kur" "$R/usr/lib/live/config/9990-temren"
-# --- derleme artiklari: dpkg ayari (temren-artik) yeni surumlerde de disarida tutar ---
+# --- derleme artiklari: yalnizca dosyalar; object.map gibi klasor adlarina dokunma ---
 if [ -d "$R/usr/lib/code-oss" ]; then find "$R/usr/lib/code-oss/resources/app" -name '*.map' -type f -delete; rm -rf "${R:?}/usr/lib/code-oss/resources/app/node_modules/electron/dist"; fi
 # --- dock: bu surumde olmayan uygulamanin kisayolu cikarilir ---
 pan=$R/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml

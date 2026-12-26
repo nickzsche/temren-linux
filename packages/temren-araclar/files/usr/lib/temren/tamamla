@@ -1,11 +1,14 @@
 #!/bin/bash
 # temren tamamla (root): tam surumdeki butun araclari kurar. Yarida kalirsa yeniden calistirilabilir.
-# Yeni gelen ag servisleri acilmaz.
+# Yeni gelen ag servisleri acilmaz. "tamamla onar": yalnizca yarim kalmis kurulumu duzeltir.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
+# Turkce harf kurallarinda I kucuk i olmaz; rkhunter gibi paketlerin kurulum betikleri bu yuzden cokuyor. Iletiler Turkce kalir.
+unset LC_ALL; export LC_CTYPE=C.UTF-8
 L=/usr/share/temren/tam-paketler.list; P=/usr/sbin/policy-rc.d; bizim=
 acik(){ systemctl list-unit-files --state=enabled --no-legend | awk '{print $1}' | sort -u; }
-once=$(acik)
+# baslangictaki acik servisler; is yarida kalip surdurulurse de dogru karsilastirilsin diye saklanir
+K=/var/lib/temren/tamamla-servis; mkdir -p "${K%/*}"; [ -s "$K" ] || acik > "$K"
 temizle(){ [ -z "$bizim" ] || rm -f "$P"; }
 trap temizle EXIT
 debconf-set-selections <<'D'
@@ -17,6 +20,14 @@ sslh sslh/inetd_or_standalone select standalone
 encfs encfs/security-information boolean true
 D
 if [ ! -e "$P" ]; then printf '#!/bin/sh\nexit 101\n' > "$P"; chmod 755 "$P"; bizim=1; fi      # kurulum sirasinda servis baslatilmaz
+onar(){ dpkg --configure -a --force-confdef --force-confold || true; apt-get -y -f --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install; }
+bitir(){
+  apt-get clean
+  local yeni; yeni=$(comm -13 "$K" <(acik) | grep -vxFf <(sed -n 's/^enable //p' /usr/lib/systemd/system-preset/00-temren.preset) || true)
+  if [ -n "$yeni" ]; then systemctl disable $yeni >/dev/null 2>&1 || true; echo "Kapalı bırakılan servisler:" $yeni; fi
+  rm -f "$K"
+}
+if [ "${1:-}" = onar ]; then onar; [ "${2:-}" != bitir ] || bitir; exit; fi
 var=$(grep -v '^#' "$L" | sort -u | comm -12 - <(apt-cache pkgnames | sort -u))
 A=(-y --no-install-recommends -o Acquire::Retries=5 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
 # Once hepsi iner. Bir yansi paketi vermezse (403, 404, kopma) yeniden denenir; inenler korunur, apt her seferinde baska yansiya gidebilir.
@@ -26,6 +37,4 @@ for n in 1 2 3 4 5 6 7 8; do
   echo "Eksik kalan paketler yeniden deneniyor ($n)…"; sleep $((n*4)); [ "$n" != 4 ] || apt-get update || true
 done
 apt-get "${A[@]}" install $var
-apt-get clean
-yeni=$(comm -13 <(echo "$once") <(acik) | grep -vxFf <(sed -n 's/^enable //p' /usr/lib/systemd/system-preset/00-temren.preset) || true)
-if [ -n "$yeni" ]; then systemctl disable $yeni >/dev/null 2>&1 || true; echo "Kapalı bırakılan servisler:" $yeni; fi
+bitir

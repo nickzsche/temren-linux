@@ -1,3 +1,0 @@
-# code-oss paketinde kalan derleme artiklari: 1 GB hata ayiklama haritasi ve kullanilmayan ikinci Electron
-path-exclude=/usr/lib/code-oss/resources/app/*.map
-path-exclude=/usr/lib/code-oss/resources/app/node_modules/electron/dist/*

@@ -18,9 +18,11 @@ done
 cd "$S"; B=dists/temren/main/binary-amd64
 apt-ftparchive packages pool > $B/Packages; gzip -9nk $B/Packages; xz -k $B/Packages
 apt-ftparchive -o APT::FTPArchive::Release::Origin=Temren -o APT::FTPArchive::Release::Label=Temren -o APT::FTPArchive::Release::Suite=temren -o APT::FTPArchive::Release::Codename=temren \
-  -o APT::FTPArchive::Release::Components=main -o APT::FTPArchive::Release::Architectures=amd64 release dists/temren > "$S/Release.tmp"; mv "$S/Release.tmp" dists/temren/Release
-gpg --batch --yes -u "$FPR" --clearsign -o dists/temren/InRelease dists/temren/Release
-gpg --batch --yes -u "$FPR" -ab -o dists/temren/Release.gpg dists/temren/Release
+  -o APT::FTPArchive::Release::Components=main -o APT::FTPArchive::Release::Architectures=amd64 release dists/temren | sed "s/^Date: .*/Date: $(LC_ALL=C date -u -d '-15 min' '+%a, %d %b %Y %H:%M:%S +0000')/" > "$S/Release.tmp"; mv "$S/Release.tmp" dists/temren/Release
+# saati biraz geri olan bilgisayarlar yeni imzayi "henuz gecerli degil" saymasin
+Z=(--faked-system-time "$(date -u -d "-15 min" +%Y%m%dT%H%M%S)")
+gpg --batch --yes "${Z[@]}" -u "$FPR" --clearsign -o dists/temren/InRelease dists/temren/Release
+gpg --batch --yes "${Z[@]}" -u "$FPR" -ab -o dists/temren/Release.gpg dists/temren/Release
 cp "$REPO/packages/temren-archive-keyring/files/usr/share/keyrings/temren-archive-keyring.gpg" temren.gpg
 cp "pool/main/temren-archive-keyring_$(sed -n 's/^Version: *//p' "$REPO/packages/temren-archive-keyring/control")_all.deb" temren-archive-keyring.deb
 rows=$(for f in pool/main/*.deb; do echo "<tr><td><a href=\"$f\">$(dpkg-deb -f "$f" Package)</a></td><td>$(dpkg-deb -f "$f" Version)</td><td>$(dpkg-deb -f "$f" Description | head -1)</td></tr>"; done)

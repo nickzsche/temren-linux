@@ -18,6 +18,14 @@ encfs encfs/security-information boolean true
 D
 if [ ! -e "$P" ]; then printf '#!/bin/sh\nexit 101\n' > "$P"; chmod 755 "$P"; bizim=1; fi      # kurulum sirasinda servis baslatilmaz
 var=$(grep -v '^#' "$L" | sort -u | comm -12 - <(apt-cache pkgnames | sort -u))
-apt-get -y --no-install-recommends -o Acquire::Retries=5 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install $var
+A=(-y --no-install-recommends -o Acquire::Retries=5 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+# Once hepsi iner. Bir yansi paketi vermezse (403, 404, kopma) yeniden denenir; inenler korunur, apt her seferinde baska yansiya gidebilir.
+for n in 1 2 3 4 5 6 7 8; do
+  if apt-get "${A[@]}" --download-only install $var; then break; fi
+  [ "$n" -lt 8 ] || { echo "Bazı paketler indirilemedi. İnenler saklandı; bir süre sonra yeniden çalıştır."; exit 1; }
+  echo "Eksik kalan paketler yeniden deneniyor ($n)…"; sleep $((n*4)); [ "$n" != 4 ] || apt-get update || true
+done
+apt-get "${A[@]}" install $var
+apt-get clean
 yeni=$(comm -13 <(echo "$once") <(acik) | grep -vxFf <(sed -n 's/^enable //p' /usr/lib/systemd/system-preset/00-temren.preset) || true)
 if [ -n "$yeni" ]; then systemctl disable $yeni >/dev/null 2>&1 || true; echo "Kapalı bırakılan servisler:" $yeni; fi
